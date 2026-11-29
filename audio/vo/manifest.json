@@ -1,5 +1,5 @@
 {
-"_chain": "rb-codec2-cyber-v5",
+"_chain": "clean-comms-v6/kokoro",
 "isr": {
 "backup inbound on your position": "isr/03aa193548.mp3",
 "botch it and ice puts them on the walls": "isr/49485aa1d2.mp3",
@@ -90,6 +90,7 @@
 "950 meters": "shooter/c89b786cef.mp3",
 "already here": "shooter/629d8889d1.mp3",
 "barracks locked": "shooter/4a5e22673d.mp3",
+"barracks sealed": "shooter/2639c987a3.mp3",
 "blue keycard": "shooter/a0a76b6fd5.mp3",
 "cameras are ours": "shooter/388aef55f4.mp3",
 "camo check good": "shooter/2b22606b7c.mp3",
@@ -307,6 +308,7 @@
 "set up there good sightline": "shooter/5169d4fd76.mp3",
 "setting up on the ridge": "shooter/43e42e4031.mp3",
 "swarm away": "shooter/29597c2eea.mp3",
+"sync cleared": "shooter/4a8d5a052f.mp3",
 "sync ready": "shooter/79e216da13.mp3",
 "sync target get on him": "shooter/f0a499355a.mp3",
 "sync target marked": "shooter/e87e884f47.mp3",
@@ -396,6 +398,7 @@
 "950 meters": "spotter/c89b786cef.mp3",
 "already here": "spotter/629d8889d1.mp3",
 "barracks locked": "spotter/4a5e22673d.mp3",
+"barracks sealed": "spotter/2639c987a3.mp3",
 "blue keycard": "spotter/a0a76b6fd5.mp3",
 "cameras are ours": "spotter/388aef55f4.mp3",
 "camo check good": "spotter/2b22606b7c.mp3",
@@ -613,6 +616,7 @@
 "set up there good sightline": "spotter/5169d4fd76.mp3",
 "setting up on the ridge": "spotter/43e42e4031.mp3",
 "swarm away": "spotter/29597c2eea.mp3",
+"sync cleared": "spotter/4a8d5a052f.mp3",
 "sync ready": "spotter/79e216da13.mp3",
 "sync target get on him": "spotter/f0a499355a.mp3",
 "sync target marked": "spotter/e87e884f47.mp3",

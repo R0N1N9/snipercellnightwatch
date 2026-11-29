@@ -49,7 +49,7 @@ import { installMelee } from './melee.js';
 import { installDevices } from './devices.js';
 import { wallBlock } from './sentinel.js';
 import { Cinema } from './cinema.js';
-import { Radio, setVoiceSetting } from './voice.js';
+import { Radio, setVoiceSetting, CHATTER, setChatterSetting } from './voice.js';
 import { Minigame } from './minigame.js';
 import { SMG, MAGNUM, P9, buildSMG, buildMagnum, buildP9, buildKnife, normLoadout, cellLook } from './arms.js';
 import { ISR, ISR_FOV } from './isr.js';
@@ -88,6 +88,9 @@ export const OBJECTIVES = [
 
 const BLEED = 30;
 // Overwatch's opening brief, line by line (each line is a recorded clip; see tools/vo/lines.py).
+// Spoken: the lines in BRIEF_SAY; the rest go to the comms log as text only, so the opening
+// isn't a wall of radio (Radio chatter FULL speaks them all).
+const BRIEF_SAY = new Set(['Sniper Cell, Overwatch. ISR on station.', 'Pickets in the draw. Drop them quiet.', 'Target: archive server. Data floor, up top.', 'Find the amber beacon. Upload clean, pull the drive.', 'Exfil by van, east track. Overwatch out.']);
 const BRIEF = {
   nightwatch: [
     'Sniper Cell, Overwatch. ISR on station.',
@@ -709,6 +712,8 @@ export class CellGame {
     n.on('end', (m) => { if (!this.isHost) this._end(m.win, m.info); });
     n.on('pin', (m) => this._addPin(m, false));
     n.on('cm', (m) => this._onCall(m));
+    // The shooter's sight mark: the same lock-on brackets on your screen, and a soft ping.
+    n.on('smark', (m) => { if (this.neuroFx) this.neuroFx.push({ id: m.id, t: 0, eyes: true }); this.audio.scan && this.audio.scan(false); });
     n.on('rq', (m) => this._onRequest(m));
     n.on('rr', (m) => this._onAnswer(m));
     n.on('ack', () => this.comms('Roger.', ROLES[this.partnerRole].color, this.partnerName));
@@ -1009,7 +1014,7 @@ export class CellGame {
       case 'tag': {
         const e = S.byId(target.id);
         // auto: a sight mark (crosshair), not a 'take him' call, so an AI Ra doesn't fire on it.
-        if (e && e.hp > 0) { e.tagT = Math.max(e.tagT || 0, HACK.tag); e.tagBy = target.by || by; e.autoTag = !!target.auto; }
+        if (e && e.hp > 0) { e.tagT = Math.max(e.tagT || 0, Math.min(60, target.dur || HACK.tag)); e.tagBy = target.by || by; e.autoTag = !!target.auto; }
         break;
       }
       case 'perch':
@@ -1091,7 +1096,14 @@ export class CellGame {
   _afterIntro() {
     this.comms('Weapons free on your call. Stay in the dark.', 'dim');
     // Overwatch's briefing: short, clipped radio lines, each typed out as its own subtitle.
-    for (const line of BRIEF[this.mission === 'nightwatch' ? 'nightwatch' : 'infiltration']) if (this.drop.approach || !/^Pickets/.test(line)) this._voice('isr', line, true);
+    const full = this.radio && this.radio.chatter === 'full';
+    for (const line of BRIEF[this.mission === 'nightwatch' ? 'nightwatch' : 'infiltration']) {
+      if (!this.drop.approach && /^Pickets/.test(line)) continue;
+      if (full || BRIEF_SAY.has(line)) this._voice('isr', line, true);
+      else this.comms(line, '#8dff9e', 'OVERWATCH');
+    }
+    // Let the brief land: no optional chatter for a while after it.
+    if (this.radio) this.radio.hush(full ? 0 : 30);
     this.input.requestLock();
   }
 
@@ -1246,23 +1258,35 @@ export class CellGame {
         this._qT = 0; this._qDone = false;
       }
       if (I.pressed('cell-recall') && this._quadOut()) this._recallQuad();
+      // Backspace also hands the sticks back (the drone hovers where it is and keeps marking).
+      if (canQ && I.pressed('Backspace') && quad) this._parkQuad();
       // A park / recall / launch just now changes what this frame drives.
       quad = !!(this.quad && this.quad.active);
     }
-    // T (or SYNC): mark the enemy under the crosshair as your teammate's sync target.
+    // T (or SYNC): mark the enemy under the crosshair as your teammate's sync target; press it
+    // again on a sync target to cancel it. The touch SYNC button: tap to ping the enemy for your
+    // teammate ("take the shot"), press and hold to make it a sync target (or cancel one).
     {
       // (Tagging lives on Q / PING; F is the ability key.)
-      const fHeld = I.held('KeyT') && !tab && !this.downed;
-      const mark = () => { const e = this._crosshairEnemy(); if (e && e.kind === 'g') this._syncMark(e); else this.hud.flash('SYNC: look at an enemy', 'red'); };
-      if (I.pressed('cell-sync') && !quad && !tab && !this.downed) mark();
-      if (fHeld) {
+      const ok = !tab && !this.downed && !quad;
+      const sync = () => { const e = this._crosshairEnemy(); if (e && e.kind === 'g') this._syncMark(e); else this.hud.flash('SYNC: look at an enemy', 'red'); };
+      const tap = (touch) => {
+        const e = this._crosshairEnemy();
+        if (!e || e.kind !== 'g') { this.hud.flash(touch ? 'PING: look at an enemy \u00B7 HOLD SYNC: sync shot' : 'SYNC: look at an enemy', 'red'); return; }
+        if (!touch || e.sync) this._syncMark(e); // a tap on a sync target cancels it
+        else this._wheelPick('enemy', { x: e.x, z: e.z }, e.id);
+      };
+      const kHeld = I.held('KeyT') && ok, tHeld = I.held('T:cell-sync') && ok;
+      if (kHeld || tHeld) {
         this._fT = (this._fT || 0) + dt;
-        if (!this._fDone && this._fT > 0.35 && !quad) {
+        this._fTouch = tHeld;
+        if (!this._fDone && this._fT > 0.35) {
           this._fDone = true;
-          mark();
+          if (tHeld) navigator.vibrate && navigator.vibrate(14);
+          sync();
         }
       } else {
-        if (this._fT > 0 && !this._fDone && !quad) mark();
+        if (this._fT > 0 && !this._fDone && ok) tap(this._fTouch);
         this._fT = 0; this._fDone = false;
       }
     }
@@ -2131,7 +2155,7 @@ export class CellGame {
     // By hand: tossed up out of the left hand, then the feed cuts in.
     else this._raise('drone', () => { const q = this.quad; if (!q || !q.launching) return; q.launching = false; q.active = true; this.post.uniforms.uStatic.value = 1; this.audio.startLoop('quad', new THREE.Vector3(q.x, q.y, q.z), 'rotor', 0.22); });
     if (auto) this.comms(`Recon drone en route to the mark. ${this.operative ? 'Y' : 'F'} to take it, hold to recall.`, 'cyan', this.name);
-    else this.comms(`Recon drone up. Look at enemies to neurolink them. ${this.operative ? 'Y' : 'F'} park \u00B7 hold ${this.operative ? 'Y' : 'F'} recall \u00B7 SPACE/C climb.`, 'cyan', this.name);
+    else this.comms(`Recon drone up. Look at enemies to neurolink them. ${this.input.touch ? 'EXIT DRONE' : (this.operative ? 'Y' : 'F') + ' or BACKSPACE'} to get back in your body \u00B7 hold ${this.operative ? 'Y' : 'F'} (or RECALL) to call it home.`, 'cyan', this.name);
   }
   // Send the quad to a spot: launch it there, or redirect it if it's already up.
   _quadTo(at) {
@@ -2182,6 +2206,7 @@ export class CellGame {
     q.active = false;
     q.parked = true;
     this.sfx.ui(false);
+    this.hud.flash('BACK IN YOUR BODY \u00B7 DRONE HOVERING', 'cyan', 1.4);
     this.comms(`Recon drone parked. It keeps marking. ${this.operative ? 'Y' : 'F'} to fly it, hold to recall.`, 'cyan', this.name);
   }
   _resumeQuad() {
@@ -2686,23 +2711,22 @@ export class CellGame {
           this._voice(role, 'Comms are down.');
         });
         return;
-      // Barracks: the spotter hacks the door shut for a while; the shooter can C4 it for good.
-      // Drone bay: a hack grounds it for good; so does C4. Planting C4 puts every guard on alert.
+      // Barracks / drone bay: either operator can take either one out for good. Standing:
+      // hack its controls (quiet, slower). Crouched: plant C4 (fast, but every guard comes).
       case 'barracks':
       case 'bay': {
         const site = q.kind, name = site === 'bay' ? 'drone bay' : 'barracks';
         const st = site === 'bay' ? ob.bay : ob.barracks;
         if (st === 'destroyed') return opt(site + 'x', `The ${name} is wrecked`, 0, null);
         if (ob.c4.some((c) => c.site === site)) return opt(site + 'x', `C4 is set on the ${name} \u2014 get clear!`, 0, null);
-        const c4 = role === 'shooter' && (!this.operative || (role === this.role && this.input.held('ShiftLeft')));
-        if (c4) {
-          opt('c4', `Hold E \u2014 plant C4 on the ${name} (alerts every guard)`, 2.5, () => this._plantC4(site, q, role));
+        if (st === 'hacked') return opt(site + 'x', site === 'bay' ? 'Drone bay grounded \u2014 no more launches' : 'Barracks sealed \u2014 no more reinforcements', 0, null);
+        const crouched = (a.stance || 0) >= 1;
+        if (crouched) {
+          opt('c4', `Hold E \u2014 plant C4 on the ${name} (loud: every guard comes) \u00B7 stand up to hack it quietly`, 2.5, () => this._plantC4(site, q, role));
         } else {
-          if (site === 'bay' && st === 'hacked') return opt('bayx', 'Drone bay grounded \u2014 no more launches', 0, null);
-          if (site === 'barracks' && ob.barracksT > 0) return opt('barx', `Barracks locked down \u2014 ${Math.ceil(ob.barracksT)} s`, 0, null);
-          opt(site, site === 'bay' ? 'Hold E \u2014 hack the drone bay controls (ground it for good)' : 'Hold E \u2014 hack the barracks door (lock them in for 90 s)', site === 'bay' ? 3.5 : 3, () => {
+          opt(site, `Hold E \u2014 hack the ${name} ${site === 'bay' ? 'controls' : 'door'} (quiet, for good) \u00B7 crouch for C4`, site === 'bay' ? 3.5 : 4, () => {
             if (site === 'bay') { ob.bay = 'hacked'; this._toast('Drone bay hacked: no more drone launches.', 'cyan'); this._radio(role, "Drone bay's down."); }
-            else { ob.barracksT = 90; this._toast('Barracks door hacked shut: no reinforcements for 90 s.', 'cyan'); this._radio(role, 'Barracks locked.'); }
+            else { ob.barracks = 'hacked'; this._toast('Barracks door hacked shut for good: no more reinforcements.', 'cyan'); this._radio(role, 'Barracks sealed.'); }
           });
         }
         return;
@@ -2732,7 +2756,7 @@ export class CellGame {
   _c4Tick(dt) {
     const ob = this.obj, S = this.sentinel;
     if (ob.barracksT > 0) ob.barracksT = Math.max(0, ob.barracksT - dt);
-    S.barracksDown = ob.barracks === 'destroyed' || ob.barracksT > 0;
+    S.barracksDown = ob.barracks !== 'ok' || ob.barracksT > 0;
     S.bayDown = ob.bay !== 'ok';
     for (const c of ob.c4) {
       c.t -= dt;
@@ -3187,7 +3211,7 @@ class CellHud {
       <div class="c-kit"></div>
       <div class="c-req"><span class="c-req-t"></span><button class="c-req-y">\u2713 <small>Y</small></button><button class="c-req-n">\u2715 <small>U</small></button></div>
       <div class="c-intro"><div class="c-intro-k">KESTREL RIDGE // DC-3</div><h1></h1><p class="c-intro-l"></p><p class="c-intro-r"></p></div>
-      <div class="c-pause"><div class="c-card"><h2>PAUSED</h2><p class="c-pnote"></p><button class="primary c-resume">Resume</button><button class="c-voice">Radio voices: ON</button><button class="c-bcam">Partner bodycam: OFF</button><button class="c-cant">Pistol hold: CENTRE</button><button class="c-tps">Camera: FIRST PERSON</button><button class="c-models">Player models: HERO</button><button class="ghost c-exit">Exit to main menu</button><div class="c-pkeys"></div></div></div>
+      <div class="c-pause"><div class="c-card"><h2>PAUSED</h2><p class="c-pnote"></p><button class="primary c-resume">Resume</button><button class="c-voice">Radio voices: ON</button><button class="c-chatter">Radio chatter: BALANCED</button><button class="c-bcam">Partner bodycam: OFF</button><button class="c-cant">Pistol hold: CENTRE</button><button class="c-tps">Camera: FIRST PERSON</button><button class="c-models">Player models: HERO</button><button class="ghost c-exit">Exit to main menu</button><div class="c-pkeys"></div></div></div>
       <div class="c-debrief"></div>`;
     document.body.appendChild(root);
     document.body.classList.add('cell-mode', 'cell-' + game.role);
@@ -3276,6 +3300,10 @@ class CellHud {
     const voiceLabel = () => { voiceBtn.textContent = `Radio voices: ${game.radio.voiceOn ? 'ON' : 'OFF (text only)'}`; };
     voiceLabel();
     voiceBtn.onclick = () => { game.radio.voiceOn = !game.radio.voiceOn; setVoiceSetting(game.radio.voiceOn); voiceLabel(); };
+    const chBtn = $('.c-chatter');
+    const chLabel = () => { chBtn.textContent = `Radio chatter: ${game.radio.chatter.toUpperCase()}`; };
+    chLabel();
+    chBtn.onclick = () => { const R = game.radio; R.chatter = CHATTER[(CHATTER.indexOf(R.chatter) + 1) % CHATTER.length]; setChatterSetting(R.chatter); chLabel(); };
     // Pistol hold (P-9 and M50): canted in the centre of the screen (the default) or the plain
     // hold on the right. Saved with the other settings.
     const cantBtn = $('.c-cant');
@@ -3339,6 +3367,16 @@ class CellHud {
     use.style.display = 'none';
     t.appendChild(use);
     this.useBtn = use;
+    // EXIT DRONE: big, top centre, only while you're flying the recon drone (same as tapping DRONE).
+    if (g.role === 'spotter' || g.operative) {
+      const ex = document.createElement('div');
+      ex.className = 'pill cell-exitdrone';
+      ex.dataset.act = g.operative ? 'cell-quad' : 'cell-ability';
+      ex.textContent = '\u25C0 EXIT DRONE';
+      ex.style.display = 'none';
+      t.appendChild(ex);
+      this.exitDroneBtn = ex;
+    }
     // CALL FOR HELP: big, mid-screen, only while you're down.
     const help = document.createElement('div');
     help.className = 'pill cell-helpbtn';
@@ -3384,6 +3422,7 @@ class CellHud {
       else if (b.k === 'dart' && A) { f = A.darts / 3; st = A.darts ? '' : 'cd'; n = '\u00D7' + A.darts; }
       else if (b.k === 'drone') {
         const out = g._quadOut && g._quadOut();
+        { const sp = b.el.querySelector('span'), lbl = g.quad && g.quad.active ? 'EXIT' : 'DRONE'; if (sp.textContent !== lbl) sp.textContent = lbl; }
         if (g.quadCd > 0) { this._qcdMax = Math.max(this._qcdMax || 0, g.quadCd); f = 1 - g.quadCd / this._qcdMax; st = 'cd'; n = Math.ceil(g.quadCd) + 's'; }
         else { this._qcdMax = 0; f = (out && g.quad ? g.quad.bat : g.quadBat ?? 300) / 300; st = out ? 'on' : ''; }
       } else if (b.k === 'isr') { const cd = g.isr.sweepCd || 0; f = 1 - cd / 25; st = g.isr.active ? 'on' : ''; n = cd > 0 ? Math.ceil(cd) + 's' : ''; }
@@ -3680,6 +3719,7 @@ class CellHud {
         }
       }
     }
+    if (this.exitDroneBtn) { const on = !!(g.quad && g.quad.active); if ((this.exitDroneBtn.style.display !== 'none') !== on) this.exitDroneBtn.style.display = on ? '' : 'none'; }
     // Context buttons only while they do something: DROP (carrying the drive), SEND / DENY (a
     // request waiting), RECALL (drone out).
     if (this.tbar) {
@@ -4082,7 +4122,30 @@ class CellHud {
     c.fillStyle = 'rgba(230,240,255,0.9)';
     c.font = '600 13px JetBrains Mono, monospace';
     c.fillText(`RECON DRONE · BAT ${Math.ceil(q.bat)} s · HULL ${Math.max(0, q.hp)}`, W / 2, 78);
-    c.fillText(`ALT ${(q.y - terrainHeight(q.x, q.z)).toFixed(1)} m · BAT ${Math.round((q.bat / 300) * 100)}% · Q PARK · HOLD Q RECALL`, W / 2, 96);
+    c.fillText(`ALT ${(q.y - terrainHeight(q.x, q.z)).toFixed(1)} m · BAT ${Math.round((q.bat / 300) * 100)}%`, W / 2, 96);
+    // How to get out, big and plain (touch has its own EXIT DRONE button).
+    const I = this.g.input;
+    if (!I.touch) {
+      const k = this.g.operative ? 'Y' : 'F';
+      const keys = I.usingPad
+        ? [['L1', 'BACK TO BODY'], ['HOLD L1', 'RECALL DRONE'], ['\u2715 / \u25CB', 'UP / DOWN']]
+        : [[`${k} / BACKSPACE`, 'BACK TO BODY'], [`HOLD ${k}`, 'RECALL DRONE'], ['SPACE / C', 'UP / DOWN']];
+      c.font = '700 14px JetBrains Mono, monospace';
+      const parts = keys.map(([a, b]) => ({ a: `[${a}]`, b: ` ${b}`, w: c.measureText(`[${a}] ${b}`).width }));
+      const gap = 26, tot = parts.reduce((s, p) => s + p.w, 0) + gap * (parts.length - 1);
+      const y = H - 150; // above the neurolink line, clear of the side panels
+      c.fillStyle = 'rgba(0,0,0,0.55)';
+      c.fillRect(W / 2 - tot / 2 - 16, y - 20, tot + 32, 30);
+      let x = W / 2 - tot / 2;
+      c.textAlign = 'left';
+      for (const p of parts) {
+        c.fillStyle = '#30ffd0'; c.fillText(p.a, x, y);
+        const aw = c.measureText(p.a).width;
+        c.fillStyle = 'rgba(230,240,255,0.95)'; c.fillText(p.b, x + aw, y);
+        x += p.w + gap;
+      }
+      c.textAlign = 'center';
+    }
   }
 }
 

@@ -502,6 +502,7 @@ body.touch #cell-hud.has-pip .c-partner { top: 14px; }
 
 /* CALL FOR HELP: mid-screen while you're down. */
 #touch .cell-helpbtn { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 9; padding: 14px 22px !important; font-size: 15px !important; letter-spacing: 0.14em; color: #ff6a6a !important; border: 2px solid #ff4a4a !important; background: rgba(40, 6, 8, 0.7) !important; animation: helppulse 1s ease-in-out infinite alternate; }
+#touch .cell-exitdrone { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 9; padding: 12px 22px !important; font-size: 15px !important; letter-spacing: 0.14em; color: #30ffd0 !important; border: 2px solid #30ffd0 !important; background: rgba(4, 30, 26, 0.75) !important; }
 @keyframes helppulse { to { box-shadow: 0 0 18px rgba(255, 74, 74, 0.6); } }
 body.cell-compact #cell-hud .c-obj-h { display: none !important; } /* phones: title + sub-line only, room for the ability triangle */
 

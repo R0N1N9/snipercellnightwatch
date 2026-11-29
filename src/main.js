@@ -756,6 +756,15 @@ $('btn-cell-stage').onclick = () => { renderStaging(); showPanel('panel-staging'
   label();
   $('btn-cell-voice').onclick = () => { try { localStorage.setItem(key, get() ? 'off' : 'on'); } catch {} label(); };
 }
+// Radio chatter: BALANCED (default) / FULL / QUIET (orders and warnings only).
+{
+  const key = 'draxxed.cellChatter', L = ['balanced', 'full', 'quiet'];
+  const get = () => { try { const v = localStorage.getItem(key); return L.includes(v) ? v : 'balanced'; } catch { return 'balanced'; } };
+  const DESC = { balanced: 'short brief, fewer callouts', full: 'every line and callout', quiet: 'orders and warnings only' };
+  const label = () => { $('btn-cell-chatter').innerHTML = `Radio chatter: <em class="cur">${get().toUpperCase()} \u00B7 ${DESC[get()]}</em>`; };
+  label();
+  $('btn-cell-chatter').onclick = () => { try { localStorage.setItem(key, L[(L.indexOf(get()) + 1) % L.length]); } catch {} label(); };
+}
 $('btn-stage-done').onclick = () => showPanel('panel-cell');
 $('btn-cell').onclick = () => { $('panel-cell').classList.remove('hosting'); syncCell(); showPanel('panel-cell'); };
 syncCell();
