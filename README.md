@@ -240,7 +240,7 @@ The garrison is kept lean, about 28 in both NightWatch and Infiltration, and spr
 - **Either operator can take out either one for good.** Walk up to its panel:
   - **Standing:** hold E to hack it (quiet, a few seconds). Barracks sealed / drone bay grounded for the rest of the op.
   - **Crouched:** hold E to plant **C4** (faster, but planting it alerts every guard on the map; the fuse is 6 s, so get clear).
-- **Reinforcements are finite.** SENTINEL holds a small reserve (about 8 on Operative). The barracks only sends someone once the garrison is down by about five, one at a time and slowly (every 30–80 s depending on the alarm), and a radioed backup call sends a heavy and one scav at most once a minute. When the reserve is spent, a message says so and kills stay kills.
+- **Reinforcements are finite and capped.** SENTINEL holds a small reserve (about 8 on Operative). The barracks lets out **at most one guard a minute**, whatever the reason (patrol top-ups, radioed backup, the ICE fireteam), and only tops up once the garrison is down by about five. The drone bay launches **at most one drone a minute**. When the reserve is spent, a message says so and kills stay kills.
 - **They don't all come at once.** A guard who radios you in pulls only the three nearest guards, and a spotlight drone the four nearest. Once fighting, only the two closest guards per operator (three in lockdown) press in; the rest hang back at range, side-step and fan out to their own spots around your last known position, so they come from several sides instead of in one line. Guards also keep a little personal space instead of stacking up.
 
 ### Stealth
