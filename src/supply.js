@@ -99,6 +99,11 @@ export class Supply {
   // Call a drop. Lands where you aim (within 60 m on walkable ground) or at your feet.
   call() {
     const g = this.g, P = g.player;
+    if (g.lingo) {
+      g.hud.message('', 'No supply drops in a Lingo Duel — translate for your rounds', 1.8);
+      g.audio.click();
+      return;
+    }
     if (this.status === 'INBOUND') {
       g.hud.message('', 'Supply drone already inbound', 1.4);
       g.audio.click();

@@ -6,6 +6,8 @@
 
 A 1v1 long-range sniper duel that runs in the browser on desktop, phones and tablets. (Formerly *Draxxed Sklounst*; the old name still turns up as an easter egg.) No install, no server: one player hosts, the other opens the invite link, and the two connect peer-to-peer over WebRTC.
 
+**[Lingo Duel](#lingo-duel)** is the same duel with one change: you earn your ammunition by translating in the language you're learning.
+
 It also has **[NightWatch](#nightwatch-co-op)**, a co-op (or solo) night stealth mode: a shooter and a spotter infiltrate a guarded data-center tower, steal intel from a hidden server and get out in a van.
 
 ![The practice range: looking out over the valley from the ridge with the Mk22 MRAD](docs/screenshots/practice-range.png)
@@ -483,6 +485,22 @@ The code is in `src/cell/`:
 | `van.js`, `wheel.js`, `sfx.js` | The van, the ping wheel and synthesized sounds |
 | `cell.js` | Game loop, roles, netcode, objectives and HUD |
 
+## Lingo Duel
+
+A duel mode for two people learning languages, chosen by the host under **Mode** on the main menu (it also works in **Vs AI**, for practice). The valley, the rules and the loadouts are the classic duel's; only the ammunition changes.
+
+- **You start each round with one round chambered** (two in the DMR and the pistol) and no spare magazines. There are no supply drops.
+- **Reload (R, or RELOAD on touch) opens a question** in the language you're learning. Every right answer loads a round into the rifle (two into the DMR and the pistol) and the next question comes straight up, so how fast you read is how fast you reload. Three right in a row loads a bonus round.
+- **A miss** shows the right answer (and, for grammar, the rule), locks the panel for a few seconds and resets your streak. The item comes back a few questions later.
+- While the panel is up you can still move and look, but you can't shoot or scope. **R** or fire closes it.
+- **Each player sets their own language, level and answer style** (main menu when the mode is selected, the join screen, or the pause menu mid-match): French or Spanish; A2, B1, B2 or C1; and either picking one of four (keys 1–4, or tap) or typing the answer, which loads double. Typed answers ignore accents, capitals and a leading article, and forgive one wrong letter in a longer word. Questions come mostly from your level, with some review from the level below.
+- **What it asks:** vocabulary and everyday phrases in both directions (see the word and pick the meaning, or see the meaning and pick the word), idioms and false friends at the higher levels, and fill-the-gap grammar (ser/estar, por/para, subjunctive triggers, past tenses, pronouns, agreement).
+- **It remembers what you miss.** Each item's record is kept on your device, so words you get wrong come up more often in later matches and words you know come up less.
+- Round cards show both players' tallies; the match card lists what you missed, to look over before the rematch.
+- The AI earns a round every 5–10 s (by difficulty) instead of translating.
+
+The questions are in `src/lingo/bank-fr.js` and `src/lingo/bank-es.js` (about 240 items each); add to the lists there, or copy one to add a language and register it in `src/lingo/lingo.js`.
+
 ## "Do you want to develop an app?"
 
 A second mode, chosen by the host under **Mode** on the main menu (a guest just joins as usual). It starts as the classic duel.
@@ -556,4 +574,5 @@ Resolution also scales dynamically to hold the frame rate. You can override the 
 | `src/net.js` | PeerJS / BroadcastChannel transport |
 | `src/config.js` | Gameplay tuning |
 | `src/cell/` | NightWatch: Sentinel / Infiltration missions (co-op stealth mode; file list under [NightWatch › Code](#code)) |
+| `src/lingo/` | Lingo Duel: the translate-to-reload panel, question picking and review (`lingo.js`), and the French and Spanish question banks |
 | `src/atmofx.js` | Atmospheric particles (motes, mist, fireflies, moths) shared by both modes |

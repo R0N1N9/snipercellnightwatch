@@ -33,6 +33,7 @@ import { RULES, rulesLabel } from './rules.js';
 import { applyLook, OUTLINE_RES } from './look.js';
 import { PALETTES as PALS } from './atmosphere.js';
 import { AtmosFX } from './atmofx.js';
+import { Lingo } from './lingo/lingo.js';
 import { hazeUniforms as HZ } from './atmosphere.js';
 
 const ACCENTS = ['#e0a040', '#40c8d8'];
@@ -243,6 +244,8 @@ export class Game {
       this.sandbox = new Sandbox(this);
     }
 
+    // Lingo Duel (host's rules): rounds are earned by translating. Matches only.
+    this.lingo = RULES.lingo && mode !== 'practice' && this.offline !== 'sandbox' && !this.mv ? new Lingo(this) : null;
     this._spawnFree();
     this.hud.show(true);
     this._resize();
@@ -418,6 +421,7 @@ export class Game {
     n.on('cap', (m) => this.mode === 'host' && this._hostCapture(m.i, 1));
     n.on('reveal', (m) => this._onReveal(m));
     n.on('rematch', () => this.mode === 'host' && this._hostRematch());
+    n.on('lg', (m) => this.lingo && this.lingo.onRemote(m));
     if (n.open) n.handlers.open();
   }
 
@@ -525,7 +529,10 @@ export class Game {
   }
 
   _applyRound(m, local = false) {
-    const prevPhase = this.phase;
+    // The host has already moved this.phase on before it broadcasts, so it compares against
+    // the last phase it applied (otherwise it never sees a phase change: no match card).
+    const prevPhase = local ? this._appliedPhase : this.phase;
+    this._appliedPhase = m.phase;
     if (!local) {
       this.round = m.round;
       this.phase = m.phase;
@@ -572,7 +579,8 @@ export class Game {
     this.killShown = null;
     if (this.replay.active) this.replay.stop();
     this.roundTime = 0;
-    this.hud.message(`ROUND ${this.round}`, `Insertion — weapons cold · ${side < 0 ? 'South' : 'North'} ridge · ${rulesLabel()} rules`, 4);
+    if (this.lingo) this.lingo.onRound();
+    this.hud.message(`ROUND ${this.round}`, this.lingo ? `One round chambered · ${this.input.touch ? 'RELOAD' : 'R'}: translate ${this.lingo.label} to load more` : `Insertion — weapons cold · ${side < 0 ? 'South' : 'North'} ridge · ${rulesLabel()} rules`, this.lingo ? 5 : 4);
   }
 
   _onRoundResult(r) {
@@ -581,7 +589,7 @@ export class Game {
     let reason = '';
     if (r.reason === 'kill') reason = r.part === 'chicken' ? 'Pecked · eaten · flicked off the map' : `${PART_NAMES[r.part] || 'KILL'} · ${Math.round(r.dist)} m`;
     else if (r.reason === 'time') reason = draw ? `Time — uplinks tied ${r.up[0]}–${r.up[1]}` : `Time — uplinks ${Math.max(...r.up)}–${Math.min(...r.up)}`;
-    this.pendingCard = `<h2 class="${won ? 'win' : draw ? '' : 'lose'}">${draw ? 'ROUND DRAWN' : won ? 'ROUND WON' : 'ROUND LOST'}</h2><p>${reason}</p><div class="sc"><span class="me">${this.name} ${this.scores[this.me]}</span><span class="dash">—</span><span class="them">${this.scores[1 - this.me]} ${this.oppName}</span></div>`;
+    this.pendingCard = `<h2 class="${won ? 'win' : draw ? '' : 'lose'}">${draw ? 'ROUND DRAWN' : won ? 'ROUND WON' : 'ROUND LOST'}</h2><p>${reason}</p><div class="sc"><span class="me">${this.name} ${this.scores[this.me]}</span><span class="dash">—</span><span class="them">${this.scores[1 - this.me]} ${this.oppName}</span></div>${this.lingo ? this.lingo.roundHtml() : ''}`;
     if (!this.replay.active && !(r.reason === 'kill')) this._showPendingCard();
     else if (r.reason === 'kill' && !this.replay.active) setTimeout(() => !this.replay.active && this._showPendingCard(), 400);
   }
@@ -596,6 +604,7 @@ export class Game {
     const won = this.scores[this.me] > this.scores[1 - this.me];
     this.hud.card(
       `<h2 class="${won ? 'win' : 'lose'}">${won ? 'VICTORY' : 'DEFEAT'}</h2><div class="sc"><span class="me">${this.name} ${this.scores[this.me]}</span><span class="dash">—</span><span class="them">${this.scores[1 - this.me]} ${this.oppName}</span></div>` +
+        (this.lingo ? this.lingo.debriefHtml() : '') +
         `<button id="btn-rematch">Rematch</button><button class="ghost" onclick="location.href=location.pathname">Leave</button>`,
     );
     document.exitPointerLock && document.exitPointerLock();
@@ -1046,8 +1055,9 @@ export class Game {
 
     const replaying = this.replay.active;
     if (this.sandbox) this.sandbox.preUpdate(dt, a);
+    if (this.lingo) this.lingo.frame(dt, a);
     const loadoutOk = this.phase === 'insert' || this.phase === 'wait' || this.phase === 'practice' || this.phase === 'sandbox';
-    if (a.loadout && loadoutOk && !this.tools.drone) this.loadoutPanel.toggle();
+    if (a.loadout && loadoutOk && !this.tools.drone && !(this.lingo && this.lingo.open)) this.loadoutPanel.toggle();
     if (this.tools.drone && (!P.alive || replaying)) this.tools.endDrone('');
     if (this.tools.feed > 0 && (!P.alive || replaying)) this.tools.endFeed();
     if (a.feed && P.alive && !replaying) {
@@ -1079,6 +1089,7 @@ export class Game {
         else if (P.w.chamber === 0 && P.cycleT <= 0 && P.reloadT <= 0 && P.switchT <= 0) {
           this.audio.click();
           P.startReload();
+          if (this.lingo) this.hud.message('', `Empty — ${this.input.touch ? 'RELOAD' : 'R'}: translate to load a round`, 1.6);
         }
       }
       if (a.range) this._rangefind();
@@ -1320,11 +1331,14 @@ export class Game {
     else if (this.phase === 'insert') h = `Insertion — weapons cold · ${Math.ceil(this.phaseT)} · <b>L</b> loadout`;
     else if (this.hacking >= 0) h = `HACKING UPLINK ${this.world.uplinks[this.hacking].name}… ${Math.round((this.uplinkState[this.hacking].progress / UPLINK.hackTime) * 100)}%`;
     else if (!P.alive && !this.replay.active) h = 'You are down — next round soon';
+    else if (this.lingo && P.ammo === 0) h = `Empty — <b>${this.input.touch ? 'RELOAD' : 'R'}</b> translate to load a round`;
     else if (P.ammo === 0 && P.reserve === 0) h = 'Out of ammo';
     else if (P.boltPending && P.scoped) h = P.autoCycle ? 'Release fire to cycle the bolt' : 'Unscope to cycle the bolt';
     else if (P.stance === 2 && !P.moving && P.def.slot === 'rifle' && (P.bipodState || 'stowed') === 'stowed' && P.scoped) h = `<b>${this.input.touch ? 'BIPOD' : 'X'}</b> set bipod`;
     const enemyHack = this.uplinkState.findIndex((u) => u.enemyHacking);
     if (enemyHack >= 0 && this.phase === 'live') h = (h ? h + ' · ' : '') + `⚠ ENEMY HACKING UPLINK ${this.world.uplinks[enemyHack].name}`;
+    if (this.lingo && this.lingo.open) h = '';
+    else if (this.lingo && this.phase === 'wait' && this.mode === 'host') h += ` · <b>${this.input.touch ? 'RELOAD' : 'R'}</b> warm up your ${this.lingo.bank.english}`;
     if (h !== this._lastHint) {
       this._lastHint = h;
       this.hud.el.hint.innerHTML = h;

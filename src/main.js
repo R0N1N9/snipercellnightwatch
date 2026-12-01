@@ -80,7 +80,11 @@ const settings = {
   gyroMode: store.get('gyroMode', 'ontouchstart' in window ? 'scoped' : 'off'),
   gyroSens: store.get('gyroSens', 1),
   gyroInvertY: store.get('gyroInvertY', false),
-  mode: store.get('mode', 'classic'), // 'classic' | 'app' ("Do you want to develop an app?")
+  mode: store.get('mode', 'classic'), // 'classic' | 'lingo' (Lingo Duel) | 'app' ("Do you want to develop an app?")
+  // Lingo Duel: what this player is learning, at what level, and how they answer.
+  lgLang: store.get('lgLang', 'es'),
+  lgLevel: store.get('lgLevel', 'b1'),
+  lgStyle: store.get('lgStyle', 'pick'),
   mvTarget: store.get('mvTarget', 7),
   autoBipod: store.get('autoBipod', true),
   autoCycle: store.get('autoCycle', true),
@@ -95,6 +99,7 @@ function applyInputSettings() {
     game.player.autoBipod = settings.autoBipod;
     game.player.autoCycle = settings.autoCycle;
   }
+  if (game.lingo) game.lingo.configure(settings);
   if (settings.gyroMode !== 'off') game.input.requestGyro();
 }
 function syncSettingUI() {
@@ -362,6 +367,8 @@ async function buildValley(mode, opts = {}) {
 async function startGame(mode, opts = {}) {
   showPanel('panel-loading');
   $('loading-text').textContent = 'Building the valley…';
+  // Lingo Duel is the host's call (a guest already has the host's rules from its hello).
+  if (mode !== 'guest') applyRules({ ...settings.rules, lingo: settings.mode === 'lingo' && (mode === 'host' || mode === 'ai') });
   // Let the loading panel paint before the heavy world build.
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30)));
   await buildValley(mode, opts);
@@ -415,6 +422,7 @@ function wirePause() {
   const pause = $('pause');
   const touch = game.input.touch;
   const offline = game.offline || game.mode === 'practice';
+  $('pause-lingo').style.display = game.lingo ? '' : 'none';
   $('pause-note').textContent = offline ? 'Game paused.' : 'Online match — the game keeps running while you are in this menu.';
   const show = (on) => {
     pause.classList.toggle('on', on);
@@ -501,6 +509,7 @@ const syncMode = () => {
   // The host picks the mode; someone arriving on an invite link has nothing to pick.
   $('field-mode').style.display = params.get('join') ? 'none' : '';
   $('field-target').style.display = multiverse() && !params.get('join') ? '' : 'none';
+  $('field-lingo').style.display = settings.mode === 'lingo' && !params.get('join') ? '' : 'none';
 };
 document.querySelector('[data-setting="mode"]').addEventListener('change', syncMode);
 syncMode();

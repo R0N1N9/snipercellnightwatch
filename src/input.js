@@ -29,7 +29,8 @@ export class Input {
 
   _bindKeyboard() {
     addEventListener('keydown', (e) => {
-      if (!this.enabled) return;
+      // capture: a text box has the keyboard (Lingo Duel's typed answers).
+      if (!this.enabled || this.capture) return;
       // Cmd (macOS) shortcuts belong to the system (Cmd+Shift+4 is a screenshot, not "Shift +
       // 4"), and macOS sends no keyup for keys released while Cmd is down: let go of everything.
       if (e.metaKey) { this.keys.clear(); return; }

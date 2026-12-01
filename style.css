@@ -436,3 +436,44 @@ body.reckoning .tag { color: #f2c81e; }
 body.mouse-mode #touch .tb.big, body.mouse-mode #touch .tb.mid.scope { opacity: 0.25; }
 body.mouse-mode #touch { cursor: crosshair; }
 
+
+/* ================= LINGO DUEL (src/lingo/) ================= */
+#lingo { position: fixed; z-index: 8; left: 50%; bottom: 25%; transform: translateX(-50%); width: min(480px, 92vw); display: none; flex-direction: column; gap: 8px; padding: 12px 14px 10px; background: rgba(8, 9, 15, 0.86); border: 1px solid var(--line); border-top: 2px solid var(--amber); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-family: var(--sans); color: var(--ink); pointer-events: auto; }
+#lingo.on { display: flex; }
+#lingo.right { border-top-color: var(--me); }
+#lingo.wrong { border-top-color: var(--them); }
+.lg-head { display: flex; justify-content: space-between; gap: 10px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.22em; color: var(--amber); }
+.lg-streak { color: var(--me); white-space: nowrap; }
+.lg-q { font-size: 30px; font-weight: 700; line-height: 1.15; text-align: center; letter-spacing: 0.02em; padding-top: 2px; }
+.lg-q.long { font-size: 21px; font-weight: 600; }
+.lg-q u { text-decoration: none; color: var(--amber); border-bottom: 2px solid var(--amber); margin: 0 3px; }
+.lg-sub { font-family: var(--mono); font-size: 11px; color: var(--ink-dim); text-align: center; letter-spacing: 0.06em; min-height: 1.2em; }
+.lg-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#lingo.typed .lg-opts { display: none; }
+.lg-opts button { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 6px 10px; text-align: left; font-size: 17px; font-weight: 600; line-height: 1.15; color: var(--ink); background: rgba(232, 230, 240, 0.06); border: 1px solid var(--line); cursor: pointer; }
+.lg-opts kbd { flex: none; width: 20px; height: 20px; display: grid; place-items: center; font-family: var(--mono); font-size: 11px; color: var(--amber); border: 1px solid var(--amber-dim); }
+body.touch:not(.mouse-mode) .lg-opts kbd { display: none; }
+.lg-opts button.good { border-color: var(--me); background: rgba(98, 217, 232, 0.2); }
+.lg-opts button.bad { border-color: var(--them); background: rgba(255, 93, 85, 0.2); }
+.lg-type { display: none; gap: 6px; margin: 0; }
+#lingo.typed .lg-type { display: flex; }
+.lg-type input { flex: 1; min-width: 0; height: 42px; padding: 0 12px; font-family: var(--sans); font-size: 20px; font-weight: 600; color: var(--ink); background: rgba(232, 230, 240, 0.08); border: 1px solid var(--amber-dim); outline: none; user-select: text; -webkit-user-select: text; }
+.lg-type button { width: 46px; font-size: 18px; color: var(--amber); background: rgba(232, 230, 240, 0.06); border: 1px solid var(--line); }
+.lg-fb { min-height: 1.3em; font-size: 15px; font-weight: 600; text-align: center; }
+.lg-fb.good { color: var(--me); }
+.lg-fb.bad { color: #ff8d86; }
+.lg-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.18em; color: var(--ink-dim); text-transform: uppercase; }
+.lg-close { display: none; padding: 6px 10px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; color: var(--ink); background: rgba(232, 230, 240, 0.08); border: 1px solid var(--line); }
+body.touch .lg-close { display: block; }
+/* Phones in landscape: up out of the thumbs' way, between the stick and the fire button. */
+body.touch #lingo { bottom: auto; top: 13%; width: min(440px, 52vw); gap: 6px; padding: 9px 10px 8px; }
+body.touch .lg-q { font-size: 23px; }
+body.touch .lg-q.long { font-size: 17px; }
+body.touch .lg-opts button { font-size: 15px; min-height: 38px; }
+/* Round and match cards: each player's tally, and the words to look over. */
+#h-card p.lg-line { font-size: 11px; letter-spacing: 0.1em; }
+.lg-review { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; text-align: left; border: 1px solid var(--line); max-height: 34vh; overflow-y: auto; }
+.lg-review b { font-family: var(--mono); font-size: 9px; letter-spacing: 0.22em; color: var(--amber); font-weight: 400; }
+.lg-review span { font-size: 15px; font-weight: 600; }
+.lg-pick { margin: 0; }
+.lg-join { margin: 0; }

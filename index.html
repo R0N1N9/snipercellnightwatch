@@ -17,10 +17,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <!-- ?v= tags make browsers fetch fresh copies after an update (GitHub Pages caches files for 10 min). -->
-  <link rel="stylesheet" href="style.css?v=20261122hero" />
-  <link rel="stylesheet" href="src/multiverse/multiverse.css?v=20261122hero" />
-  <link rel="stylesheet" href="src/multiverse/input.css?v=20261122hero" />
-  <link rel="stylesheet" href="src/cell/cell.css?v=20261122hero" />
+  <link rel="stylesheet" href="style.css?v=20261201lingo" />
+  <link rel="stylesheet" href="src/multiverse/multiverse.css?v=20261201lingo" />
+  <link rel="stylesheet" href="src/multiverse/input.css?v=20261201lingo" />
+  <link rel="stylesheet" href="src/cell/cell.css?v=20261201lingo" />
   <script type="importmap">
     { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
   </script>
@@ -43,9 +43,17 @@
       <label class="field callsign"><span>Callsign</span><input id="in-name" maxlength="14" placeholder="Ghost" autocomplete="off" /></label>
       <div id="panel-main" class="panel on">
         <label class="field" id="field-mode"><span>Mode <em>(host picks)</em></span>
-          <select data-setting="mode"><option value="classic">Duel</option><option value="app">Do you want to develop an app?</option></select></label>
+          <select data-setting="mode"><option value="classic">Duel</option><option value="lingo">Lingo Duel</option><option value="app">Do you want to develop an app?</option></select></label>
         <label class="field" id="field-target" style="display:none"><span>Points to win</span>
           <select data-setting="mvTarget"><option value="3">First to 3</option><option value="5">First to 5</option><option value="7">First to 7</option><option value="10">First to 10</option></select></label>
+        <div id="field-lingo" style="display:none">
+          <p class="hint small">You start each round with one round chambered. Reload opens a question in the language you're learning; every right answer loads a round. Each player sets their own language and level.</p>
+          <div class="row lg-pick">
+            <label class="field"><span>I'm learning</span><select data-setting="lgLang"><option value="es">Spanish</option><option value="fr">French</option></select></label>
+            <label class="field"><span>My level</span><select data-setting="lgLevel"><option value="a2">A2 · basics</option><option value="b1">B1 · intermediate</option><option value="b2">B2 · upper int.</option><option value="c1">C1 · advanced</option></select></label>
+          </div>
+          <label class="field"><span>I answer by</span><select data-setting="lgStyle"><option value="pick">Picking 1 of 4 (1 round each)</option><option value="type">Typing it (2 rounds each)</option></select></label>
+        </div>
         <button id="btn-cell" class="cell-btn"><span class="cell-name"><span class="t-w">NIGHT</span>&nbsp;<span class="t-r">WATCH</span></span><em>co-op stealth</em></button>
         <button id="btn-host" class="primary">Host a match</button>
         <button id="btn-join-open">Join with code</button>
@@ -91,6 +99,7 @@
             <li><b>Listen.</b> A near miss gives you a sharp <i>crack</i>, then the rifle's <i>boom</i> follows. The longer the gap, the further away they are (sound moves ~340 m/s).</li>
             <li><b>Uplinks A·B·C</b> (town, dam, ski lift): stand in the ring for 8 s. Capturing one pings your enemy's position 3 times. If time runs out, most uplinks wins.</li>
             <li>Trees hide you but don't stop bullets. Rocks, walls and buildings do.</li>
+            <li><b>Lingo Duel</b> (Mode): you start each round with one round chambered. Reload (R) opens a question in the language you're learning; each right answer loads a round, three in a row loads a bonus one, and a miss locks you out for a moment.</li>
           </ul>
           <table>
             <tr><td>Move / sprint</td><td>WASD · Shift</td></tr>
@@ -171,6 +180,14 @@
 
       <div id="panel-join" class="panel">
         <label class="field"><span>Game code</span><input id="in-code" maxlength="5" placeholder="ABCDE" autocomplete="off" autocapitalize="characters" /></label>
+        <details class="settings lg-join">
+          <summary>If it's a Lingo Duel: my language</summary>
+          <div class="row lg-pick">
+            <label class="field"><span>I'm learning</span><select data-setting="lgLang"><option value="es">Spanish</option><option value="fr">French</option></select></label>
+            <label class="field"><span>My level</span><select data-setting="lgLevel"><option value="a2">A2 · basics</option><option value="b1">B1 · intermediate</option><option value="b2">B2 · upper int.</option><option value="c1">C1 · advanced</option></select></label>
+          </div>
+          <label class="field"><span>I answer by</span><select data-setting="lgStyle"><option value="pick">Picking 1 of 4 (1 round each)</option><option value="type">Typing it (2 rounds each)</option></select></label>
+        </details>
         <button id="btn-join" class="primary">Join</button>
         <p class="hint small" id="join-status"></p>
         <button class="ghost back">Back</button>
@@ -329,6 +346,13 @@
       <p class="hint small" id="pause-note"></p>
       <button id="btn-resume" class="primary">Resume</button>
       <button id="btn-exit">Exit to main menu</button>
+      <div id="pause-lingo" style="display:none">
+        <div class="row lg-pick">
+          <label class="field"><span>I'm learning</span><select data-setting="lgLang"><option value="es">Spanish</option><option value="fr">French</option></select></label>
+          <label class="field"><span>My level</span><select data-setting="lgLevel"><option value="a2">A2 · basics</option><option value="b1">B1 · intermediate</option><option value="b2">B2 · upper int.</option><option value="c1">C1 · advanced</option></select></label>
+        </div>
+        <label class="field"><span>I answer by</span><select data-setting="lgStyle"><option value="pick">Picking 1 of 4 (1 round each)</option><option value="type">Typing it (2 rounds each)</option></select></label>
+      </div>
       <label class="field"><span>Sensitivity <em id="sens-val2">1.0</em></span><input id="in-sens2" type="range" min="0.3" max="2.5" step="0.05" value="1" /></label>
       <label class="check"><input id="in-invert2" type="checkbox" /> Invert look</label>
       <label class="check"><input id="in-toggle2" type="checkbox" /> Toggle scope</label>
@@ -343,6 +367,6 @@
     </div>
   </div>
 
-  <script type="module" src="src/main.js?v=20261122hero"></script>
+  <script type="module" src="src/main.js?v=20261201lingo"></script>
 </body>
 </html>
