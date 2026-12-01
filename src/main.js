@@ -85,6 +85,7 @@ const settings = {
   lgLang: store.get('lgLang', 'es'),
   lgLevel: store.get('lgLevel', 'b1'),
   lgStyle: store.get('lgStyle', 'pick'),
+  lgVoice: store.get('lgVoice', true),
   mvTarget: store.get('mvTarget', 7),
   autoBipod: store.get('autoBipod', true),
   autoCycle: store.get('autoCycle', true),
@@ -494,6 +495,7 @@ document.querySelectorAll('#ai-diff button').forEach((b) => (b.onclick = () => {
 syncDiff();
 $('btn-ai-open').onclick = () => showPanel('panel-ai');
 $('btn-ai').onclick = () => {
+  primeTalk();
   audio.unlock();
   primeGyro();
   goFullscreen();
@@ -596,6 +598,7 @@ $('btn-practice').onclick = () => {
 // Host
 let hostCode = null;
 $('btn-host').onclick = async () => {
+  primeTalk();
   audio.unlock();
   primeGyro();
   showPanel('panel-host');

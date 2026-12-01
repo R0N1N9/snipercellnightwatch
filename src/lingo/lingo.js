@@ -87,6 +87,7 @@ export class Lingo {
     const lang = LANGS[s.lgLang] ? s.lgLang : 'es';
     const level = LEVELS.includes(s.lgLevel) ? s.lgLevel : 'b1';
     const typed = s.lgStyle === 'type';
+    this.voice = s.lgVoice !== false; // say each answer aloud in the language being learned
     if (lang === this.lang && level === this.level && typed === this.typed) return;
     this.lang = lang;
     this.level = level;
@@ -204,6 +205,25 @@ export class Lingo {
     this._head();
   }
 
+  // The answer, spoken by the device's own French or Spanish voice (right or wrong: you hear
+  // how it should sound). Quality depends on the voices the browser has installed.
+  _say(text) {
+    if (!this.voice) return;
+    try {
+      const ss = window.speechSynthesis;
+      if (!ss) return;
+      const tag = { fr: 'fr-FR', es: 'es-ES' }[this.lang];
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = tag;
+      const vs = ss.getVoices().filter((v) => v.lang && v.lang.toLowerCase().startsWith(this.lang));
+      const v = vs.find((x) => x.lang.replace('_', '-') === tag) || vs[0];
+      if (v) u.voice = v;
+      u.rate = 0.92;
+      ss.cancel();
+      ss.speak(u);
+    } catch {}
+  }
+
   // ---- Answers -----------------------------------------------------------------
   _answer(i) {
     if (!this.open || this.state !== 'ask' || !this.q || i >= this.q.options.length) return;
@@ -225,6 +245,7 @@ export class Lingo {
   _result(right, typo) {
     const g = this.g, q = this.q, st = this.stats, key = q.it.key;
     st.n++;
+    this._say(q.gap ? q.full : q.it.t);
     const box = this.boxes[key] === undefined ? 2 : this.boxes[key];
     if (right) {
       st.ok++;
