@@ -58,6 +58,8 @@ import { AtmosFX } from '../atmofx.js';
 import { applyLook, OUTLINE_RES } from '../look.js';
 import { heroCellAvatar, heroOutlineRes } from '../hero/game-avatar.js';
 import { Chat } from './chat.js';
+import { VRMode } from '../vr/vr.js';
+import { cellAdapter } from '../vr/adapters.js';
 
 export const MISSIONS = {
   nightwatch: { name: 'SENTINEL', title: 'NIGHTWATCH: SENTINEL', line: 'Kestrel Ridge \u00B7 0217 hrs \u00B7 SENTINEL\u2019s augmented garrison is on the night shift.' },
@@ -484,6 +486,13 @@ export class CellGame {
     this.chat = new Chat(this);
     this.cine = new Cinema(this);
     // Opening cut-scene (skippable); ?nocine skips it for testing.
+    // VR: your hand is the sway (no scripted breathing on the glass), and you aim down the gun
+    // itself, so hip fire is tighter than with a crosshair you can't see.
+    const swayOff0 = this._swayOff.bind(this);
+    this._swayOff = () => (this.vr && this.vr.presenting ? { x: 0, y: 0 } : swayOff0());
+    const spread0 = this._spreadNow.bind(this);
+    this._spreadNow = () => { const s = spread0(); return this.vr && this.vr.presenting && this.player.scopeT < 0.5 ? s * 0.4 : s; };
+    this.vr = new VRMode(this, cellAdapter(this));
     if (!new URLSearchParams(location.search).has('nocine')) this.cine.startIntro();
     else this.hud.intro(MISSIONS[this.mission], this.operative ? 'LONE OPERATIVE' : `${ROLES[this.role].name} \u00B7 ${this.name}${this.aiPartner ? ' \u00B7 AI ' + this.partnerName : this.solo ? '' : ' \u00B7 with ' + this.partnerName}`);
     this.renderer.setAnimationLoop(() => this._frame());
@@ -541,6 +550,7 @@ export class CellGame {
   }
 
   _resize() {
+    if (this.vr && this.vr.presenting) return; // the headset owns the drawing size
     this.camera.aspect = innerWidth / innerHeight;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(innerWidth, innerHeight, false);
@@ -1116,6 +1126,7 @@ export class CellGame {
     // Controller: read it before the frame's actions. [] uses things when there's a prompt.
     { const pr = this.prompts[this.role]; this.input.useAvail = !!(pr && pr.key && pr.key !== 'revivex') || !!(this.obj.drag && this.obj.drag[this.role]); }
     this.input.pollPad(dt);
+    if (this.vr) this.vr.preFrame(dt);
     if (this.input.pressed('PadStart') && !this.ended && !(this.tablet && this.tablet.visible)) this.hud.setPause(!this.paused);
     const a = this.input.actions;
     if (this.net) this.net.tick(dt);
@@ -1164,7 +1175,7 @@ export class CellGame {
       if (this.strobes) for (const k of ['partner', 'self']) for (const st of this.strobes[k] || []) st.visible = false;
     }
     this.audio.setListener(C.active === 'outro' ? C.cam : this.camera);
-    if (!C.render(this.renderer)) this._render(dt);
+    if ((this.vr && this.vr.presenting) || !C.render(this.renderer)) this._render(dt);
     if (this.ended) this.hud.update(dt);
   }
 
@@ -3111,6 +3122,7 @@ export class CellGame {
     // Cel shading for the Inked look; re-swept now and then for meshes added since (drops, bodies).
     this._lookSweep = (this._lookSweep || 0) - dt;
     if (this._lookSweep <= 0) { this._lookSweep = 1; applyLook(this.scene, this.look, { outlines: this.quality !== 'low' }); }
+    if (this.vr && this.vr.presenting) return this.vr.render(dt); // the headset: no post pass, no picture-in-picture
     const P = this.player;
     const quad = this.quad && this.quad.active;
     const isr = this.isr.active;
@@ -3286,6 +3298,7 @@ class CellHud {
     // Pause: losing pointer lock (Esc) opens it, except while the tablet has the mouse.
     document.addEventListener('pointerlockchange', () => {
       if (game.input.touch && !game.input.mouseMode) return;
+      if (game.vr && game.vr.presenting) return; // in the headset there's no mouse to lose
       const locked = document.pointerLockElement === game.renderer.domElement;
       this.setPause(!locked && !game.tablet.visible && !game.ended && !game.tablet.justClosed && !(game.chat && game.chat.isOpen) && !(game.cine && game.cine.active) && !(this._chatClosed && performance.now() - this._chatClosed < 500));
     });
