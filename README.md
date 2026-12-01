@@ -261,7 +261,7 @@ The data center has **two storeys** with two stairwells. Guards, cameras and pat
 
 **The approach:** the van drops you in a wooded draw south of the ridge. Walk north up the draw, using the tree line as cover (tree crowns block sight), over the crest and out to the cliff that overlooks the compound. Four or five **pickets** hold the draw: a sentry at a sandbagged observation post, two walkers on the valley floor, a lookout below the crest and sometimes one on the tree line. Each one that spots you radios it in, so take them quietly. The objective board counts the ones left until you're over the crest. An AI partner walks the draw with you (crouching when you do) and moves to its post once you crest the hill.
 
-The garrison is kept lean, about 34 in NightWatch and 28 in Infiltration, and spread out: no two starting guards stand within about 9 m of each other, except a pack leader and its follower.
+The garrison is kept lean, about 28 in both NightWatch and Infiltration, and spread out: no two starting guards stand within about 9 m of each other, except a pack leader and its follower.
 
 ### Guards notice
 
@@ -272,11 +272,12 @@ The garrison is kept lean, about 34 in NightWatch and 28 in Infiltration, and sp
 ### Sabotage
 
 - **Barracks:** reinforcements and backup fireteams only come out of here.
-  - The spotter can hack the door panel to lock them in for 90 s.
-  - The shooter can plant **C4** to end it for good.
 - **Drone bay** (west yard): replacement patrol drones launch from its pad.
-  - Hacking its control panel grounds it for good, and so does C4.
-- **Planting C4 alerts every guard on the map.** The fuse is 6 s, so get clear.
+- **Either operator can take out either one for good.** Walk up to its panel:
+  - **Standing:** hold E to hack it (quiet, a few seconds). Barracks sealed / drone bay grounded for the rest of the op.
+  - **Crouched:** hold E to plant **C4** (faster, but planting it alerts every guard on the map; the fuse is 6 s, so get clear).
+- **Reinforcements are finite and capped.** SENTINEL holds a small reserve (about 8 on Operative). The barracks lets out **at most one guard a minute**, whatever the reason (patrol top-ups, radioed backup, the ICE fireteam), and only tops up once the garrison is down by about five. The drone bay launches **at most one drone a minute**. When the reserve is spent, a message says so and kills stay kills.
+- **They don't all come at once.** A guard who radios you in pulls only the three nearest guards, and a spotlight drone the four nearest. Once fighting, only the two closest guards per operator (three in lockdown) press in; the rest hang back at range, side-step and fan out to their own spots around your last known position, so they come from several sides instead of in one line. Guards also keep a little personal space instead of stacking up.
 
 ### Stealth
 
@@ -289,7 +290,7 @@ The garrison is kept lean, about 34 in NightWatch and 28 in Infiltration, and sp
   - **IR strobes** on both operators' helmets and shoulders flash about once a second, and **IR lasers** come from both weapons. They show only in night vision (goggles, the NV scope, the recon quad) and the ISR's IR view. Your lasers come from a module on the gun (under the barrel of the pistols, on the right of the rifle's and SMG's forend) and point straight out along the barrel, wherever the gun points. With night vision on, handguns and the SMG come up higher and cant over (right side up), MW-style, so the IR laser shows across the view; firing keeps the cant, aiming down the sights straightens it. The sniper rifle doesn't cant. Your partner's lasers come out along their muzzle. The strobes keep a minimum size on screen, so you can pick out your partner across the compound and the ISR sees both operators from altitude.
 - **Weapon lights (L):** a weapon light makes you easy to see. Guards also walk over to wherever the beam lands, so it works as a distraction.
 - **Sync shots:**
-  1. Look at an enemy and **hold F** (or pick SYNC on the touch PING wheel) to mark it for your teammate: a pulsing circle sits over its head. The wheel's SYNC option works too.
+  1. Look at an enemy and press **T** (or **hold** the touch SYNC button; R-pad → on a controller) to mark it for your teammate: a pulsing circle sits over its head. The wheel's SYNC option works too. **Press it again on a sync target to cancel it** (both of you see it go). On touch, a quick **tap** of SYNC pings the enemy for your teammate instead ("take the shot"), and a tap on a sync target cancels it.
   2. Put your own crosshair on another enemy's head. You don't need to aim down sights. Your teammate holds theirs on the marked one, or an AI Ra takes it.
   3. When both crosshairs are on heads that die to one shot (no helmet), a solid **FIRE** block locks on, both weapons fire on their own, and both enemies go down.
   4. With an AI partner and two marks, the AI takes the **first** one you marked and you take the **second** (the tags read SYNC 1 · ALLY and SYNC 2 · YOU). An AI Ra fires from his rifle at any range; an AI Rōnin takes his with the pistol out to about 75 m.
@@ -323,7 +324,8 @@ The **Staging area · Loadout** screen shows each operator in full kit on a turn
 - **Hit markers:** every hit on an enemy flashes a crisp X round the crosshair (red on a headshot) with a light, dry impact tick, CoD-style, instead of a ping.
 - **Getting hit:** a short, dull thump (Minecraft-style "oof"), heavier for big hits, instead of a ping; drone zaps crackle rather than beep.
 - **Deadeye on touch:** while it's active and has targets, FIRE reads EXECUTE.
-- **Sync shot:** a **SYNC** ability button is always on the left (both roles): it marks the enemy you're looking at as your teammate's sync target.
+- **Sync shot:** a **SYNC** ability button is always on the left (both roles). Tap it to ping the enemy you're looking at for your teammate; press and hold to make it a sync target. Tap or hold it on a sync target to cancel.
+- **Command wheel hold:** pressing and holding empty screen opens the wheel only after about 0.75 s of a still thumb, and never while you're walking (thumb on the move stick) or flying the drone, so looking around doesn't pull the phone out. The phone only comes up when a command actually goes out.
 - **Reloading on the move:** sprinting during a reload slows you to a walk until the reload finishes instead of cancelling it.
 - **Canted pistols:** handguns (P-9, M50) sit low near the centre of the screen, canted with the right side up, CoD-style, held in a full grip (palm against the side of the grip, fingers round the front, the support hand cupping it); aiming down the sights straightens them. Switch it in the **pause menu** (Pistol hold: CENTRE / RIGHT SIDE) or in Settings (Canted pistol hold); centre is the default.
 - **SMG sight:** aiming down the K9's sights puts the red dot right on the crosshair, with the optic close to the eye so it fills more of the view. The K9 has a collapsible stock, pulled out.
@@ -375,10 +377,11 @@ The **Staging area · Loadout** screen shows each operator in full kit on a turn
 **Spotter** (default callsign **Rōnin**):
 
 - P-9 pistol (3 magazines) with a removable suppressor (**B**: animated twist off / on).
+- **Sniper's sight mark:** hold your crosshair on an enemy you've pinged (about a third of a second), or on any enemy through the scope (about a second), and it's **MARKED** for the team for 45 s: lock-on brackets on both screens and a highlight through walls for the spotter. Each enemy can be re-marked every 20 s.
 - **Eyes on:** anything in your field of view, in the clear and within about 40 m (60 m aimed), is marked for the team while you can see it, like the quad's neurolink. Your crosshair on an enemy tags it at once with a ping. Sight marks don't send an AI Ra after them; tag with F or ping ENEMY for that.
 - **Commands at the crosshair:** outside the tablet, number keys **1–9** fire the tablet's payloads (same numbering: scan, jam, EMP, supply, take out the lights, spoof cams, decoy, recon drone, medevac) at the spot you're aiming at, with the phone animation. **0** (or ISR SWEEP on the press-and-hold wheel) calls an **ISR sweep** on the ground under your crosshair.
 - **Command wheel (touch):** press and hold on empty screen, drag toward a command and lift: it drops on your crosshair. Hold TAB / HACK and aim at open ground for the same commands as a list.
-- **Recon drone:** F (desktop) tosses it up out of your left hand before the feed cuts in. Hold F to recall it: it flies home with a RECALLING overlay on screen. Enemies inside its faint, breathing red view cone are marked, and both players can see the cone from outside.
+- **Recon drone:** F (desktop) tosses it up out of your left hand before the feed cuts in. **F or Backspace** gets you back in your body (the drone hovers where it is and keeps marking); **hold F** to recall it: it flies home with a RECALLING overlay on screen. While you fly, a key bar on screen shows these (controller: L1 / hold L1), and on touch a big **◀ EXIT DRONE** button sits at the top (the DRONE button also reads EXIT). No phone comes out while you're flying. Enemies inside its faint, breathing red view cone are marked, and both players can see the cone from outside.
 - **Recon drone to a spot:** drag RECON DRONE from the tablet onto the map (or fire the drone command at your crosshair) and it launches, flies itself there at about 9 m and holds, marking what it sees. F takes the sticks; hold F recalls it.
 - **Thermal binoculars (X, or the weapon-swap button on touch):** the spotter picks a primary in staging: the binoculars (default, in hand at the start) or the K9 HUSH SMG; the P-9 is the secondary. With the SMG there are no binoculars at all. Swap from the P-9 to binoculars held low in both hands. Raise them (scope) for a grey thermal view where every warm body glows red, and every enemy in the viewfinder is marked, at any range.
 - **Binocular view:** two big overlapping lenses (a Venn-diagram viewfinder, rimmed only on the outside) that fill most of the screen. Like night vision, the whole world stays visible: a bright grey thermal picture with warm bodies in red, only lightly dimmed outside the lenses. Zoom through four steps with the mouse wheel, + / −, or the touch ZOOM buttons; the readout shows the magnification.
@@ -421,9 +424,10 @@ The **Staging area · Loadout** screen shows each operator in full kit on a turn
 ### Comms
 
 - **Pings and requests:** tap Q or PING for a quick ping. Hold for the wheel: LOOK, ENEMY, MOVE, HOLD, ON ME, COVER, SYNC and SNIPER POS, plus SUPPLY, SCAN, EMP, DECOY, LIGHTS and DRONE requests. The spotter approves with Y / SEND.
-- **Radio:** operators and ISR Overwatch talk over a tactical squad net, in short, clipped lines with a beat between transmissions. Turn **Radio voices** off on the NightWatch screen or in the pause menu to get subtitles only. Ra and Rōnin swapped voices: Ra now speaks with the voice Rōnin used to have, and the other way round. Every operator line is recorded, including the binocular firing calls and range callouts, which are strung together from recorded pieces ("Target, X-ray." + "150 meters." + "Walking left, lead him." + "Send it."), so they're always in the operator's own voice. If a line ever has no recording and the device has no suitable male voice, it shows as a subtitle only: it never falls back to the device's default voice.
-  - Every scripted line is pre-recorded with neural male voices, one per speaker: Ra (deep American), Rōnin (American) and Overwatch (a low, calm American dispatcher). Voices are pitched down with their character preserved, at a natural, unhurried pace.
-  - The recordings get a radio treatment: mostly the natural voice with a lighter Codec2 digital-radio layer, band-limited to radio width (300–3400 Hz), with presence and compression.
+- **Radio:** operators and ISR Overwatch talk over a tactical squad net, in short, clipped lines with a beat between transmissions. Turn **Radio voices** off on the NightWatch screen or in the pause menu to get subtitles only.
+  - **Radio chatter** (NightWatch screen or pause menu): **BALANCED** (default) speaks a five-line Overwatch brief (the rest goes to the comms log as text), keeps the net quiet for 30 s after it, and spaces out optional callouts (contacts, ranges, "marked"); **FULL** is every line and callout; **QUIET** keeps only orders, warnings and objectives. Ra and Rōnin swapped voices: Ra now speaks with the voice Rōnin used to have, and the other way round. Every operator line is recorded, including the binocular firing calls and range callouts, which are strung together from recorded pieces ("Target, X-ray." + "150 meters." + "Walking left, lead him." + "Send it."), so they're always in the operator's own voice. If a line ever has no recording and the device has no suitable male voice, it shows as a subtitle only: it never falls back to the device's default voice.
+  - Every scripted line is pre-recorded with neural male voices (Kokoro, full-precision model), one per speaker: Ra, Rōnin and Overwatch, at their natural pace and only nudged down in pitch.
+  - The recordings get a clean headset-comms treatment: 180 Hz–5.5 kHz band, a presence lift, light saturation and compression, levelled to the same loudness with no clipping, at 64 kbit/s. (The old chain's Codec2 vocoder layer, chorus and heavy pitch-down, which made voices warbly and robotic, are gone.)
   - In the game each line opens with a mic click and a burst of static, sits on a crackling static bed with dropouts, and ends on a squelch tail; Overwatch adds a talk-permit chirp.
   - Every line is **subtitled** as a terminal entry: the callsign, then the line typed out, cleared when it ends. Overwatch opens each op with a short, clipped brief. A line without a recording, or the offline single-file build, falls back to the browser's own voice.
 - **Chat:** text chat on Enter. Voice chat (M / K) works in online co-op.
@@ -451,11 +455,11 @@ Play with headphones. Every sound is positioned in 3D (HRTF panning):
 | B | Fire mode (SMG); hold for the suppressor | Suppressor |
 | TAB | Map | Tap: tablet → ISR → back; hold: quickhacks |
 | Q | Ping / mark an enemy (hold: wheel); downed: call for pickup | Same |
-| F | Active camo | Recon drone (tap: launch / park / fly; hold: recall) |
+| F | Active camo | Recon drone (tap: launch / back to body / fly; hold: recall; Backspace: back to body) |
 | G | Use your IFAK on yourself (full health) | Same |
 | H / X | Deadeye / sticky grenade | — |
 | E | Use, knife takedown, plant C4 | Use, pick locks, hack stations |
-| T | Sync mark on the enemy under your crosshair | Same |
+| T | Sync mark on the enemy under your crosshair (again on a sync target: cancel) | Same |
 | V | Knife strike | Same |
 | X | (Sticky grenade) | Thermal binoculars |
 | ` | Laser | laser |
@@ -468,7 +472,7 @@ Play with headphones. Every sound is positioned in 3D (HRTF panning):
 | O / P | Show / expand the objective board | Same |
 | Enter / M / K | Chat / mic / push-to-talk | Same |
 
-The lone operative carries both kits. Shift+E plants C4.
+The lone operative carries both kits.
 
 **Esc pauses** (❚❚ on touch). Resume, or **Exit to main menu**. In solo play the mission freezes while paused; in co-op it keeps running.
 
@@ -557,11 +561,19 @@ Matchmaking uses the free public PeerJS broker only to exchange connection detai
 `audio/vo/` holds the NightWatch radio lines, rendered with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (Apache-2.0) and processed with ffmpeg. The script list is `tools/vo/lines.py`; to add or change a line, edit it there (keep the text identical to the game's), then run:
 
 ```
-pip install kokoro-onnx soundfile        # plus ffmpeg
-python3 tools/vo/generate.py kokoro-v1.0.int8.onnx voices-v1.0.bin
+pip install kokoro-onnx soundfile        # plus ffmpeg (with rubberband)
+python3 tools/vo/generate.py kokoro-v1.0.onnx voices-v1.0.bin
 ```
 
-The two model files are on the kokoro-onnx releases page. Existing clips are kept; only new lines are rendered.
+The two model files are on the kokoro-onnx releases page (use the full-precision `kokoro-v1.0.onnx`, not the int8 one). Existing clips are kept; only new lines are rendered (`--force` re-renders everything).
+
+**ElevenLabs:** for the best voices, render with an ElevenLabs API key instead (same radio treatment, same file names, so the game picks them up as-is):
+
+```
+ELEVENLABS_API_KEY=... python3 tools/vo/generate.py --engine elevenlabs
+```
+
+Pick the voices with `ELEVEN_VOICE_SHOOTER` (Rōnin's folder), `ELEVEN_VOICE_SPOTTER` (Ra's folder) and `ELEVEN_VOICE_ISR` (Overwatch), set to voice IDs from your ElevenLabs library; the defaults are stock premade voices. `ELEVEN_MODEL` picks the model (default `eleven_multilingual_v2`). It's about 640 short lines, roughly 14,000 characters.
 
 ## Graphics presets
 

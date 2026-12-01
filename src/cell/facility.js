@@ -1349,7 +1349,7 @@ export class Facility {
       if (q.kind === 'drawer') q.mesh.position.z = q.home.z + (searched.includes(q.id) ? 0.38 : 0);
       else if (q.kind === 'shelf') q.mesh.visible = (used[q.id] || 0) < q.uses;
       else if (q.kind === 'fridge') q.mesh.material.color.set((used[q.id] || 0) < q.uses ? '#40c8ff' : '#ff4040');
-      else if (q.kind === 'barracks') q.panel.material.color.set(ob.barracks === 'destroyed' ? '#202020' : ob.barracksT > 0 ? '#30ffd0' : '#ff3040');
+      else if (q.kind === 'barracks') q.panel.material.color.set(ob.barracks === 'destroyed' ? '#202020' : ob.barracks === 'hacked' || ob.barracksT > 0 ? '#30ffd0' : '#ff3040');
       else if (q.kind === 'bay') q.panel.material.color.set(ob.bay === 'destroyed' ? '#202020' : ob.bay === 'hacked' ? '#ff3040' : (t * 2) % 1 < 0.5 ? '#30ffd0' : '#108070');
       else if (q.kind === 'comms') q.leds.forEach((m, i) => m.material.color.set(ob.commsDown ? ((t * 2 + i * 0.3) % 1 < 0.5 ? '#ff2030' : '#300808') : Math.sin(t * 9 + i * 2.1) > 0 ? '#ff9a20' : '#5a3008'));
     }

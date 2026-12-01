@@ -80,6 +80,12 @@ export const TYPES = {
 };
 const TYPE_KEYS = Object.keys(TYPES);
 const STATES = ['patrol', 'post', 'sus', 'alert', 'search', 'dead', 'flee', 'berserk'];
+// Reinforcement reserve: base + count × difficulty, and the garrison has to be down by
+// `gap` before the barracks sends anyone (so every kill matters).
+const RESERVE = { base: 4, count: 5, gap: 5 };
+// Hard rate limits: the barracks lets out at most one guard a minute (patrols, backup calls and
+// the ICE fireteam all count), and the drone bay launches at most one drone a minute.
+const BARRACKS_EVERY = 60, BAY_EVERY = 60;
 const DRONE_HP = 40;
 const HELI_HP = 140; // spotlight helicopter drone: one KR-50 round, or a long SMG burst
 const HELI_R = 6.5; // the light's pool on the ground
@@ -634,7 +640,7 @@ export class Sentinel {
     this.lockdown = false;
     this.t = 0;
     this.nextId = 1;
-    this.respawnT = 40;
+    this.respawnT = 70;
     this.events = [];
     this.lkp = null;
     this.lkpT = 0;
@@ -645,6 +651,8 @@ export class Sentinel {
     // Per-operator hunt: where SENTINEL last saw each of you, and when.
     this.hunt = { shooter: { seen: -99, lkp: null, broke: true }, spotter: { seen: -99, lkp: null, broke: true } };
     this.lastBackup = -99;
+    this.barracksNext = 0; // next time the barracks may let a guard out
+    this.bayNext = 0; // next time the drone bay may launch
     if (mission === 'nightwatch') this._populateNW(); else this._populate();
     if (pickets) this._pickets(mission === 'nightwatch');
     else this.pickets = 0;
@@ -752,7 +760,7 @@ export class Sentinel {
     this.spawnGuard({ type: 'bulwark', post: { x: 11, z: -30, y: BUILDING.f1, face: Math.PI / 2, sweep: 0.8 } });
     this.spawnGuard({ type: 'titan', post: { x: 24, z: -31, y: BUILDING.f1, face: 0, sweep: 0.9 } });
     this._securityPosts(true);
-    this._spread(34);
+    this._spread(28);
     this._drones();
     this.garrison = this.guards.length;
   }
@@ -953,7 +961,8 @@ export class Sentinel {
           d.lock = best.role;
           this.emit({ t: 'toast', m: `Spotlight drone has ${best.role === 'shooter' ? 'the shooter' : 'the spotter'} lit up! Break the light or shoot it down.`, c: 'red' });
           this.raise(0.15, 'SENTINEL: spotlight contact.');
-          for (const g of this.guards) if (g.state !== 'dead' && g.state !== 'alert' && g.state !== 'berserk' && Math.hypot(g.x - best.pos.x, g.z - best.pos.z) < 55) this._alert(g, null, { x: best.pos.x, z: best.pos.z });
+          const near = this.guards.filter((g) => g.state !== 'dead' && g.state !== 'alert' && g.state !== 'berserk' && !g.tower && Math.hypot(g.x - best.pos.x, g.z - best.pos.z) < 55).sort((a, b) => Math.hypot(a.x - best.pos.x, a.z - best.pos.z) - Math.hypot(b.x - best.pos.x, b.z - best.pos.z)).slice(0, 4);
+          for (const g of near) this._alert(g, null, { x: best.pos.x, z: best.pos.z });
         }
         this.lkp = { x: best.pos.x, z: best.pos.z }; this.lkpT = 6;
         this.raise(0.01);
@@ -1140,7 +1149,7 @@ export class Sentinel {
         e.state = 'dead';
         e.hp = 0;
         e.fallV = 0;
-        e.respawnT = e.heli ? undefined : this.alarm >= 1 ? 25 : 60;
+        e.respawnT = e.heli ? undefined : this.alarm >= 1 ? 55 : 110;
         this.stats.drones++;
         this.emit({ t: 'kill', id, how, drone: true });
         return { ...out, killed: true };
@@ -1249,7 +1258,7 @@ export class Sentinel {
     for (const g of inside) if (g.state !== 'alert' && g.state !== 'berserk') { g.state = 'search'; g.aw = Math.max(g.aw, 0.5); g.lkp = { x: g.x, z: g.z, y: g.y }; g.searchT = 40; g.path = null; }
     // A fireteam from the barracks fills the gaps in the ring.
     const s = SPOTS.barracks;
-    for (let i = 0; i < (this.barracksDown ? 0 : 3); i++) {
+    for (let i = 0, n = this.barracksDown || !this._barracksSlot() ? 0 : this._spendReserve(1); i < n; i++) {
       const p = ring[(outside.length + i) % ring.length];
       const g = this.spawnGuard({ type: this.mission === 'nightwatch' ? (i ? 'scav' : 'jugg') : 'guard', x: s.x + i - 1, z: s.z });
       this._icePost(g, p);
@@ -1385,7 +1394,7 @@ export class Sentinel {
     this.jams = this.jams.filter((j) => j.t > 0);
     this._sense = (this._sense || 0) - dt;
     const senseNow = this._sense <= 0;
-    if (senseNow) this._sense = 0.1;
+    if (senseNow) { this._sense = 0.1; this._pressers(); }
     for (const g of this.guards) this._guard(g, dt, senseNow);
     for (const d of this.drones) this._drone(d, dt, senseNow);
     for (const c of this.cams) this._cam(c, dt, senseNow);
@@ -1435,46 +1444,63 @@ export class Sentinel {
   // A radio call brings a backup fireteam from outside the building, straight to the contact.
   _backup(lkp) {
     if (this.barracksDown) return;
-    if (this.t - this.lastBackup < 30) return;
-    this.lastBackup = this.t;
+    if (this.t - this.lastBackup < 60) return;
     const alive = this.guards.filter((g) => g.state !== 'dead').length;
-    if (alive > this.garrison + 8) return;
+    if (alive > this.garrison) return;
+    if (this.reserve === undefined) this._spendReserve(0);
+    if (this.reserve < 1 || this.t < this.barracksNext) return;
+    this.lastBackup = this.t;
     const spots = [SPOTS.barracks].filter((s) => !(this.agents || []).some((a) => a.alive && Math.hypot(a.pos.x - s.x, a.pos.z - s.z) < 14));
     const s = spots.sort((a, b) => Math.hypot(a.x - lkp.x, a.z - lkp.z) - Math.hypot(b.x - lkp.x, b.z - lkp.z))[0];
     if (!s) return;
     const hunt = { x: lkp.x, z: lkp.z, y: lkp.y || 0 };
-    if (this.mission === 'nightwatch') {
-      const lead = this.spawnGuard({ type: this.rng() < 0.5 ? 'titan' : 'jugg', x: s.x, z: s.z, hunt });
-      for (const o of [[-3, 3.5], [3, 3.5]]) this.spawnGuard({ type: 'scav', x: s.x + o[0], z: s.z + o[1], leader: lead.id, off: o, hunt });
-    } else for (let i = 0; i < 3; i++) this.spawnGuard({ x: s.x + i - 1, z: s.z, hunt });
+    // One heavy (one guard a minute out of the barracks, whatever the reason).
+    if (!this._barracksSlot()) return;
+    this._spendReserve(1);
+    if (this.mission === 'nightwatch') this.spawnGuard({ type: this.rng() < 0.5 ? 'titan' : 'jugg', x: s.x, z: s.z, hunt });
+    else this.spawnGuard({ x: s.x, z: s.z, hunt });
     this.stats.backups++;
     this.emit({ t: 'toast', m: 'SENTINEL: backup requested \u2014 a fireteam is moving on your position.', c: 'red' });
     this.emit({ t: 'backup' });
   }
 
+  // Reinforcements draw on a finite reserve (RESERVE): thin the garrison and it stays thin.
+  // They only top up once it's well down, and slowly.
+  // One guard out of the barracks door, if its once-a-minute slot is free.
+  _barracksSlot() {
+    if (this.t < this.barracksNext) return false;
+    this.barracksNext = this.t + BARRACKS_EVERY;
+    return true;
+  }
+  _spendReserve(n = 1) {
+    if (this.reserve === undefined) this.reserve = Math.round(RESERVE.base + RESERVE.count * this.D.count);
+    const k = Math.min(n, this.reserve);
+    this.reserve -= k;
+    if (k > 0 && this.reserve <= 0) this.emit({ t: 'toast', m: 'SENTINEL’s reserves are spent — no more reinforcements.', c: 'cyan' });
+    return k;
+  }
   _reinforce(dt) {
     const alive = this.guards.filter((g) => g.state !== 'dead' && !g.picket).length;
-    const cap = this.garrison + (this.lockdown ? 6 : this.alarm >= 1 ? 3 : 0);
-    const every = this.lockdown ? 9 : this.alarm >= 1 ? 14 : this.alarm > 0.3 ? 28 : 45;
+    const cap = this.garrison - RESERVE.gap + (this.lockdown ? 3 : this.alarm >= 1 ? 1 : 0);
+    const every = this.lockdown ? 22 : this.alarm >= 1 ? 32 : this.alarm > 0.3 ? 55 : 80;
     this.respawnT -= dt;
     if (this.respawnT <= 0) {
       this.respawnT = every;
-      if (alive < cap) {
+      if (this.reserve === undefined) this._spendReserve(0);
+      if (alive < cap && this.reserve > 0 && this.t >= this.barracksNext) {
         // Out of the barracks door (unless it's hacked shut or blown, or an agent stands at it).
         const spots = this.barracksDown ? [] : [SPOTS.barracks].filter((s) => !(this.agents || []).some((a) => a.alive && Math.hypot(a.pos.x - s.x, a.pos.z - s.z) < 14));
         const s = spots[Math.floor(this.rng() * spots.length)];
-        if (s) {
+        if (s && this._barracksSlot()) {
           const yard = [[-60, 46], [-20, 52], [22, 50], [60, 44], [72, 6], [44, -36], [-44, -36], [-44, 10], [0, 28], [30, 20], [-30, 18]];
           const pick = () => { const p = yard[Math.floor(this.rng() * yard.length)]; return { x: p[0], z: p[1] }; };
           const hunt = this.alarm >= 0.6 && this.lkp ? this.lkp : null;
           const route = [pick(), pick(), pick()];
           if (this.mission === 'nightwatch') {
-            // A fresh pack: a juggernaut with scavs at heel (or a bulwark and a scav).
-            const lead = this.spawnGuard({ type: this.rng() < 0.6 ? 'jugg' : 'bulwark', route, x: s.x, z: s.z, hunt });
-            const offs = [[-3, 3.5], [3, 3.5]];
-            const n = this.lockdown || this.alarm >= 1 ? 2 : 1;
-            for (let i = 0; i < n && alive + 1 + i < cap; i++) this.spawnGuard({ type: 'scav', x: s.x + offs[i][0], z: s.z + offs[i][1], leader: lead.id, off: offs[i], hunt });
-          } else this.spawnGuard({ route, x: s.x + (this.rng() - 0.5) * 2, z: s.z, hunt });
+            // One guard at a time: a lone heavy on patrol (a juggernaut or a bulwark).
+            this._spendReserve(1);
+            this.spawnGuard({ type: this.rng() < 0.6 ? 'jugg' : 'bulwark', route, x: s.x, z: s.z, hunt });
+          } else { this._spendReserve(1); this.spawnGuard({ route, x: s.x + (this.rng() - 0.5) * 2, z: s.z, hunt }); }
           this.emit({ t: 'toast', m: this.lockdown || this.alarm >= 1 ? 'SENTINEL: reinforcements deployed.' : 'Fresh patrol out of the barracks.', c: 'dim' });
         }
       }
@@ -1482,7 +1508,8 @@ export class Sentinel {
     for (const d of this.drones) {
       if (d.state !== 'dead' || d.respawnT === undefined || this.bayDown) continue;
       d.respawnT -= dt;
-      if (d.respawnT <= 0) {
+      if (d.respawnT <= 0 && this.t >= this.bayNext) {
+        this.bayNext = this.t + BAY_EVERY;
         const pad = SPOTS.dronePad;
         Object.assign(d, { x: pad.x, y: pad.y, z: pad.z, hp: DRONE_HP, state: this.alarm >= 1 ? 'hunt' : 'patrol', aw: 0, huntT: 10, respawnT: undefined });
         d.obj.visible = true;
@@ -1500,6 +1527,29 @@ export class Sentinel {
     return g.state === 'alert' ? s[3] : g.state === 'search' ? s[2] : g.state === 'sus' ? s[1] : s[0];
   }
 
+  // Who presses the attack: per operator, only the few closest fighters close in (PRESS).
+  // The rest hold back at range, fan out to flanks around the last known position and
+  // cover the approaches, so a contact doesn't turn the whole garrison into one conga line.
+  _pressers() {
+    const PRESS = this.lockdown ? 3 : 2;
+    const fight = this.guards.filter((g) => (g.state === 'alert' || g.state === 'search') && !g.tower && !g.post && g.lkp);
+    for (const g of fight) g.press = false;
+    const by = new Map();
+    for (const g of fight) { if (g.state !== 'alert') continue; const k = g.target || '?'; if (!by.has(k)) by.set(k, []); by.get(k).push(g); }
+    for (const list of by.values()) {
+      list.sort((a, b) => Math.hypot(a.x - a.lkp.x, a.z - a.lkp.z) - Math.hypot(b.x - b.lkp.x, b.z - b.lkp.z));
+      list.forEach((g, i) => { g.press = i < PRESS; g.rank = i; });
+    }
+  }
+  // A guard's own spot around a point: each one takes a different bearing and distance
+  // (pressers close, the rest wider), so they come from several sides instead of one.
+  _fanSpot(g, at) {
+    const k = g.id * 2.39996, r = g.press ? 3 + (g.id % 3) * 1.5 : 9 + (g.id % 4) * 3;
+    const x = at.x + Math.cos(k) * r, z = at.z + Math.sin(k) * r;
+    const inA = this.fac.insideBuilding(at.x, at.z, at.y || 0), inB = this.fac.insideBuilding(x, z, at.y || 0);
+    if (inA !== inB) return at;
+    return { x, z, y: at.y };
+  }
   _moveTo(g, tx, tz, dt, speed, ty) {
     if (g.stagger > 0) { g.moving = false; return false; }
     if (ty === undefined) ty = g.y;
@@ -1524,6 +1574,12 @@ export class Sentinel {
     const step = Math.min(d, speed * dt);
     const p = { x: g.x + (dx / d) * step, y: g.y, z: g.z + (dz / d) * step };
     this._openDoorsNear(g);
+    // Personal space: ease off anyone right on top of you (on your floor).
+    for (const o of this.guards) {
+      if (o === g || o.state === 'dead' || Math.abs((o.y || 0) - (g.y || 0)) > 1.5) continue;
+      const ox = p.x - o.x, oz = p.z - o.z, od = Math.hypot(ox, oz);
+      if (od > 0.01 && od < 1.8) { const f = ((1.8 - od) / 1.8) * speed * dt * 0.6; p.x += (ox / od) * f; p.z += (oz / od) * f; }
+    }
     this.fac.resolveHorizontal(p, 0.32 * TYPES[g.type].scale, 1.7, 0.5);
     if (Math.hypot(p.x - g.x, p.z - g.z) < step * 0.2) g.stuck = (g.stuck || 0) + dt; else g.stuck = 0;
     if (g.stuck > 1.5) { g.path = null; g.stuck = 0; }
@@ -1638,7 +1694,9 @@ export class Sentinel {
       if (g.radioT <= 0 && g.jamT <= 0 && !this.commsDown) {
         this.raise(0.5, 'SENTINEL: a contact has been radioed in.');
         this._backup(g.lkp || { x: g.x, z: g.z, y: g.y });
-        for (const o of this.guards) if (o !== g && o.state !== 'dead' && o.state !== 'alert' && o.state !== 'berserk' && o.state !== 'flee' && Math.hypot(o.x - g.x, o.z - g.z) < 34) { o.convergeT = 0.4 + this.rng() * 0.7; o.convergeAt = { ...(g.lkp || { x: g.x, z: g.z }) }; }
+        // The nearest few answer the call (not everyone in earshot).
+        const near = this.guards.filter((o) => o !== g && o.state !== 'dead' && o.state !== 'alert' && o.state !== 'berserk' && o.state !== 'flee' && !o.tower && Math.hypot(o.x - g.x, o.z - g.z) < 34).sort((a, b) => Math.hypot(a.x - g.x, a.z - g.z) - Math.hypot(b.x - g.x, b.z - g.z)).slice(0, 3);
+        for (const o of near) { o.convergeT = 0.4 + this.rng() * 1.4; o.convergeAt = { ...(g.lkp || { x: g.x, z: g.z }) }; }
       }
     }
     if (g.convergeT > 0) { g.convergeT -= dt; if (g.convergeT <= 0) this._alert(g, null, g.convergeAt); }
@@ -1760,7 +1818,8 @@ export class Sentinel {
         // Close the distance (bulwarks hold theirs, side-stepping behind the wall).
         if (!g.post && !g.tower) {
           if (g.type === 'bulwark') { const sx = Math.cos(this.t * 0.7 + g.id) * 6; this._moveTo(g, g.x + dz / d * sx * 0.2, g.z - dx / d * sx * 0.2, dt, 1.4); }
-          else if (d > (g.type === 'scav' ? 14 : 20)) this._moveTo(g, tgt.pos.x, tgt.pos.z, dt, this._guardSpeed(g) * 0.5, tgt.pos.y);
+          else if (g.press !== false && d > (g.type === 'scav' ? 14 : 20)) { const f = this._fanSpot(g, tgt.pos); this._moveTo(g, f.x, f.z, dt, this._guardSpeed(g) * 0.5, tgt.pos.y); }
+          else if (g.press === false && d < 26) { const sx = Math.cos(this.t * 0.6 + g.id) * 5; this._moveTo(g, g.x - dx / d * 2 + dz / d * sx * 0.3, g.z - dz / d * 2 - dx / d * sx * 0.3, dt, 1.6); } // hang back, side-step
         }
         const ready = g.reactT <= 0 && g.jamT <= 0 && g.empT <= 0 && !(g.stagger > 0);
         if (kind === 'beam') {
@@ -1800,7 +1859,10 @@ export class Sentinel {
       } else {
         g.faceTo = false;
         g.searchT -= dt;
-        if (g.lkp && this._moveTo(g, g.lkp.x, g.lkp.z, dt, this._guardSpeed(g), g.lkp.y)) { g.state = 'search'; g.searchT = 8 + this.rng() * 6; }
+        // Pressers go to the last known spot; the rest take their own spot around it and
+        // hold the approaches (moving at a careful pace).
+        const f = g.lkp && this._fanSpot(g, g.lkp);
+        if (f && this._moveTo(g, f.x, f.z, dt, this._guardSpeed(g) * (g.press === false ? 0.6 : 1), g.lkp.y)) { g.state = 'search'; g.searchT = 8 + this.rng() * 6; }
         if (g.searchT <= 0) { g.state = 'search'; g.searchT = 8; }
       }
     }
