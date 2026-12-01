@@ -34,6 +34,8 @@ import { applyLook, OUTLINE_RES } from './look.js';
 import { PALETTES as PALS } from './atmosphere.js';
 import { AtmosFX } from './atmofx.js';
 import { hazeUniforms as HZ } from './atmosphere.js';
+import { VRMode } from './vr/vr.js';
+import { duelAdapter } from './vr/adapters.js';
 
 const ACCENTS = ['#e0a040', '#40c8d8'];
 // Higher magnification = bigger objective = more glint.
@@ -252,7 +254,22 @@ export class Game {
     this._syncLook(0);
     this.clock = new THREE.Clock();
     this.frameTimes = [];
+    // VR (Meta Quest and other WebXR headsets): the gun's natural sway is your own hand, so the
+    // scripted scope sway steps aside while the headset is on (recoil stays).
+    const sway0 = this.player.sway.bind(this.player);
+    this.player.sway = (out = { x: 0, y: 0 }) => {
+      if (this.vr && this.vr.presenting) { out.x = 0; out.y = -(this.player.recoil || 0); return out; }
+      return sway0(out);
+    };
+    this.vr = new VRMode(this, duelAdapter(this));
     this.renderer.setAnimationLoop(() => this._frame());
+  }
+
+  // Draw the frame: the headset when VR is on, otherwise the post-processed flat view.
+  _present(dt) {
+    if (this.vr && this.vr.presenting) this.vr.render(dt);
+    else if (this.composer) this.composer.render(dt);
+    else this.renderer.render(this.scene, this.camera);
   }
 
   // Graphics look (host's RULES.look, see look.js). Follows the rules if they change, and now and
@@ -308,6 +325,7 @@ export class Game {
   }
 
   _resize() {
+    if (this.vr && this.vr.presenting) return; // the headset owns the drawing size
     this.camera.aspect = innerWidth / innerHeight;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(innerWidth, innerHeight, false);
@@ -1020,13 +1038,13 @@ export class Game {
     // Offline modes really pause; online matches keep running underneath the menu.
     if (this.paused && this.mode !== 'guest' && (this.offline || this.mode === 'practice')) {
       this.input.endFrame();
-      if (this.composer) this.composer.render(0);
-      else this.renderer.render(this.scene, this.camera);
+      this._present(0);
       return;
     }
     dt *= this.timeScale;
     this.now += dt;
     this._adaptResolution(dt);
+    if (this.vr) this.vr.preFrame(dt);
     const a = this.input.actions;
     const P = this.player;
     const live = this.phase === 'live';
@@ -1178,8 +1196,7 @@ export class Game {
     if (this.input.breathLatched && (!P.scoped || P.breathLock > 0)) this.input.breathLatched = false;
     this.input.syncToggles();
     this.input.endFrame();
-    if (this.composer) this.composer.render(dt);
-    else this.renderer.render(this.scene, this.camera);
+    this._present(dt);
   }
 
   _updateViewmodel(dt, replaying) {
@@ -1332,6 +1349,7 @@ export class Game {
   }
 
   _adaptResolution(dt) {
+    if (this.vr && this.vr.presenting) return; // the headset sets its own resolution
     this.frameTimes.push(dt);
     if (this.frameTimes.length < 90) return;
     const avg = this.frameTimes.reduce((a, b) => a + b, 0) / this.frameTimes.length;

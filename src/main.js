@@ -423,6 +423,7 @@ function wirePause() {
   document.addEventListener('pointerlockchange', () => {
     // Frozen = another dimension (or a transition) is on screen; the director handles pausing there.
     if ((touch && !game.input.mouseMode) || game.frozen || game.suspended) return;
+    if (game.vr && game.vr.presenting) return; // in the headset there's no mouse to lose
     const locked = document.pointerLockElement === game.renderer.domElement;
     const cardOpen = $('h-card').classList.contains('on') && $('h-card').querySelector('button');
     show(!locked && !cardOpen && !game.toolsOpen);
