@@ -114,6 +114,42 @@ Click the game view with the mouse and it switches to mouse mode: the mouse aims
 | Pause menu | Esc | II |
 | Sandbox tools | B | TOOLS |
 
+## VR (Meta Quest)
+
+The duel, Vs AI, Sandbox, the practice range and NightWatch (shooter or spotter, solo or co-op) all play in VR on a Meta Quest 2 / 3 / Pro, in the Quest Browser, with nothing to install.
+
+1. On the headset, open the game's address in the **Quest Browser**, pick a mode on the menu as usual and start it.
+2. Tap **ENTER VR** at the bottom of the screen. (On a desktop with Quest Link, press Esc first to free the mouse.)
+3. Stand (or sit: the view is set to standing eye height when you enter, and *Recenter view* in the menu redoes it). To leave, use *Exit VR* in the menu or take the headset off.
+
+Co-op works across devices: one player can be in VR and the other on a PC, phone or tablet, with the same invite links and codes. Your partner sees your operator aim where your gun points.
+
+**How it plays**
+
+- **The gun is in your right hand.** Shots, marks, pings and console commands go where it points. Put your left hand on the handguard of a rifle and the aim runs from hand to hand, which steadies it.
+- **Scope:** bring the scope to your eye and the lens shows the zoomed view with a mil reticle (night vision and a red reticle on the KR-50; N flips it to plain glass). The stock hides while you're on the glass. Comfort option: hold the **right grip** to look through the scope without raising the gun; it shows in front of you instead.
+- **Iron sights and pistols:** sight down the gun to aim down the sights.
+- **Binoculars (spotter):** hold the right grip to raise them. They show the thermal view (grey world, warm bodies red) and follow your head, so you mark by looking.
+- **Drones, ISR, killcams and the van ride** show on a screen in front of you instead of moving your view (no motion sickness). The left stick flies the drone and the right stick turns its camera.
+- **Wrist display (left hand):** HP, camo, ammo, the objective, SENTINEL's state and the last radio calls. Prompts ("X to open"), flashes and round messages show on a strip below the centre of your view.
+- **Command menu: hold the left grip,** point with your right hand, pull the trigger. Spotter: binoculars, ISR, and every console command (pulse scan, jam, EMP, supply drop, lights, spoof cams, decoy, recon and medevac drones, ISR sweep) at the spot you were aiming at when you opened the menu. Shooter: support requests, deadeye, sticky grenade. Both: IFAK, sync, weapon light, drop the drive, the QUIET / LOUD vote when ICE trips, recenter, exit. Duel and range: zero ±50 m, bipod, new wind, scout, tactical, supply drone, Predator feed.
+
+| Quest controller | Duel / practice range | NightWatch |
+|---|---|---|
+| Right trigger | Fire | Fire (through binoculars: send the nano swarm) |
+| Right grip | Scope (comfort view) | Scope / raise binoculars |
+| A / B | Reload / rifle ⇄ pistol | Reload (binoculars: laser rangefinder) / next weapon |
+| Right stick | Snap turn 30° · up jump · down crouch · scoped: zoom | Same |
+| Right stick click | Prone | Prone |
+| Left stick | Move (where you look; full forward sprints) | Move · flies the drone |
+| Left stick click | New wind (range) | Night vision |
+| X | Bipod | Use (hold for doors, racks, revives) |
+| Y | Rangefinder | Camo (shooter) / recon drone (spotter; hold to recall) |
+| Left trigger | Hold breath (scoped) | Ping / mark |
+| Left grip | Command menu | Command menu |
+
+**Tips for the Quest 2:** set *Graphics quality* to **Low** or **Medium** in Settings before you start (the post-processing is off in VR anyway, and High adds shadows). Looking through a scope, binoculars or a drone draws the world a second time, so it costs more than walking around.
+
 ## NightWatch (co-op)
 
 A night stealth mode for one or two players, built around the feel of a classic night sniping level: a dark valley, a lit compound below, a suppressed rifle with a night-vision scope and a white vapour trail on every shot. Its rules are adapted from **Cold Archive**'s co-op infiltration (agent + Overwatch, SENTINEL's alarm, bandwidth-based payloads). The players use the duel's operator models in Multicam Black. The shooter wears a chest rig and a dark urban-digital poncho; the spotter wears a plate carrier and a cap.
@@ -557,3 +593,4 @@ Resolution also scales dynamically to hold the frame rate. You can override the 
 | `src/config.js` | Gameplay tuning |
 | `src/cell/` | NightWatch: Sentinel / Infiltration missions (co-op stealth mode; file list under [NightWatch › Code](#code)) |
 | `src/atmofx.js` | Atmospheric particles (motes, mist, fireflies, moths) shared by both modes |
+| `src/vr/` | VR (WebXR): `vr.js` (headset rig, controllers, gun in hand, scope lens, panels, command menu), `adapters.js` (what each mode shows and how its controls map) |
