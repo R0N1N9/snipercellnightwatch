@@ -86,6 +86,7 @@ const settings = {
   lgLevel: store.get('lgLevel', 'b1'),
   lgStyle: store.get('lgStyle', 'pick'),
   lgVoice: store.get('lgVoice', true),
+  lgMix: store.get('lgMix', 'mixed'),
   mvTarget: store.get('mvTarget', 7),
   autoBipod: store.get('autoBipod', true),
   autoCycle: store.get('autoCycle', true),

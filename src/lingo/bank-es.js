@@ -37,6 +37,17 @@ export default {
         ['Estoy ___ un libro.', 'leyendo', ['leído', 'leer', 'leo'], "I'm reading a book.", 'estar + gerund'],
         ['Ella es más alta ___ su hermano.', 'que', ['de', 'como', 'a'], 'She is taller than her brother.', 'más ... que'],
       ],
+      // Vocabulary in context: same layout as c, the gap is one of this level's words.
+      x: [
+        ["He perdido la ___ de casa.", "llave", ["lluvia", "calle", "cocina"], "I've lost the house key.", "la llave = key"],
+        ["Hace frío: ponte el ___.", "abrigo", ["almuerzo", "vecino", "pueblo"], "It's cold: put your coat on.", "el abrigo = coat"],
+        ["Compro el pan en la ___.", "panadería", ["ventana", "lluvia", "llave"], "I buy bread at the bakery.", "la panadería = bakery"],
+        ["Estoy ___: me voy a dormir.", "cansado", ["limpio", "caro", "amable"], "I'm tired: I'm going to sleep.", "cansado = tired"],
+        ["Esta maleta es muy ___.", "pesada", ["amable", "a menudo", "tarde"], "This suitcase is very heavy.", "pesado = heavy"],
+        ["No te olvides de ___ leche.", "comprar", ["cerrar", "ganar", "esperar"], "Don't forget to buy milk.", "comprar = to buy"],
+        ["¿Puedes ___ la puerta, por favor?", "cerrar", ["ganar", "traer", "levantarse"], "Can you close the door, please?", "cerrar = to close"],
+        ["Abre la ___, hace calor.", "ventana", ["lluvia", "panadería", "calle"], "Open the window, it's hot.", "la ventana = window"],
+      ],
     },
     b1: {
       n: [
@@ -79,6 +90,19 @@ export default {
         ['Si tengo tiempo, ___ contigo.', 'iré', ['iría', 'fuera', 'vaya'], "If I have time, I'll go with you.", 'si + present, then future'],
         ['Llevo dos horas ___.', 'esperando', ['esperado', 'esperar', 'espero'], "I've been waiting for two hours.", 'llevar + time + gerund'],
         ['Se me ___ las llaves.', 'olvidaron', ['olvidó', 'olvidé', 'olvidaste'], 'I forgot my keys.', 'accidental se: the verb agrees with las llaves'],
+      ],
+      // Vocabulary in context: same layout as c, the gap is one of this level's words.
+      x: [
+        ["El ___ de este piso es demasiado caro.", "alquiler", ["paquete", "enchufe", "atasco"], "The rent for this flat is too expensive.", "el alquiler = rent"],
+        ["Mañana hay ___ de trenes.", "huelga", ["basura", "mudanza", "cita"], "There's a train strike tomorrow.", "la huelga = strike"],
+        ["Llegué tarde por culpa de un ___ en la autopista.", "atasco", ["sueldo", "enchufe", "ascensor"], "I was late because of a traffic jam on the motorway.", "el atasco = traffic jam"],
+        ["No olvides ___ la luz al salir.", "apagar", ["alquilar", "avisar", "lograr"], "Don't forget to switch off the light when you leave.", "apagar = to switch off"],
+        ["Los vecinos son muy ___: no puedo dormir.", "ruidosos", ["estrechos", "gratis", "graciosos"], "The neighbours are very noisy: I can't sleep.", "ruidoso = noisy"],
+        ["La entrada al museo es ___ los domingos.", "gratis", ["estrecha", "ruidosa", "embarazada"], "Museum entry is free on Sundays.", "gratis = free (no cost)"],
+        ["¡___, que perdemos el tren!", "Date prisa", ["Date cuenta", "Quéjate", "Múdate"], "Hurry up, we'll miss the train!", "darse prisa = to hurry"],
+        ["Vivo lejos de mi familia y la ___ mucho.", "echo de menos", ["aviso", "agradezco", "alquilo"], "I live far from my family and I miss them a lot.", "echar de menos = to miss (someone)"],
+        ["Este mes me han subido el ___.", "sueldo", ["atasco", "barrio", "enchufe"], "They've raised my salary this month.", "el sueldo = salary"],
+        ["Se fue la luz ___ y nos quedamos a oscuras.", "de repente", ["todavía", "a veces", "apenas"], "The power suddenly went out and we were left in the dark.", "de repente = suddenly"],
       ],
     },
     b2: {
@@ -123,6 +147,19 @@ export default {
         ['Por mucho que ___, no lo conseguirás.', 'insistas', ['insistes', 'insistirás', 'insistir'], "However much you insist, you won't get it.", 'por mucho que + subjunctive'],
         ['Dudo que lo ___ hecho él.', 'haya', ['ha', 'había', 'habrá'], 'I doubt he did it.', 'dudar que + subjunctive'],
       ],
+      // Vocabulary in context: same layout as c, the gap is one of this level's words.
+      x: [
+        ["Hay ___ de agua por la sequía.", "escasez", ["jubilación", "carpeta", "mentira"], "There's a water shortage because of the drought.", "la escasez = shortage"],
+        ["Sin ___, el juez no puede condenarlo.", "pruebas", ["redes", "carpetas", "retos"], "Without evidence, the judge can't convict him.", "la prueba = proof"],
+        ["La película fue un ___: llenó todos los cines.", "éxito", ["fracaso", "daño", "trámite"], "The film was a hit: it filled every cinema.", "el éxito = success (exit = la salida)"],
+        ["No ___ a decirle la verdad.", "me atrevo", ["me acostumbro", "me engaño", "me alivio"], "I don't dare tell him the truth.", "atreverse a = to dare"],
+        ["Fumar ___ gravemente la salud.", "perjudica", ["alcanza", "resuelve", "aprovecha"], "Smoking seriously harms your health.", "perjudicar = to harm"],
+        ["No ___ este ruido: me voy.", "soporto", ["realizo", "pretendo", "evito"], "I can't stand this noise: I'm leaving.", "soportar = to put up with (not to support)"],
+        ["Estoy ___: no paro de estornudar.", "constipado", ["orgulloso", "decepcionado", "sensible"], "I've got a cold: I can't stop sneezing.", "constipado = having a cold"],
+        ["Salió ___ la lluvia.", "a pesar de", ["en cuanto", "a lo mejor", "por lo visto"], "She went out despite the rain.", "a pesar de = despite"],
+        ["Hay que ___ el buen tiempo para ir a la playa.", "aprovechar", ["engañar", "perjudicar", "desconfiar"], "We should make the most of the good weather and go to the beach.", "aprovechar = to make the most of"],
+        ["Guarda los documentos en la ___ azul.", "carpeta", ["prueba", "escasez", "red"], "Keep the documents in the blue folder.", "la carpeta = folder (carpet = la alfombra)"],
+      ],
     },
     c1: {
       n: [
@@ -165,6 +202,19 @@ export default {
         ['¡Ni que ___ tonto!', 'fuera', ['es', 'sea', 'sería'], 'As if I were stupid!', 'ni que + imperfect subjunctive'],
         ['Tan pronto como ___ los resultados, te los mando.', 'tenga', ['tengo', 'tendré', 'tuve'], "As soon as I have the results, I'll send them to you.", 'tan pronto como + subjunctive for the future'],
         ['Hubiera preferido que me lo ___ antes.', 'dijeras', ['dices', 'dirías', 'digas'], 'I would have preferred you to tell me earlier.', 'past wish + que: imperfect subjunctive'],
+      ],
+      // Vocabulary in context: same layout as c, the gap is one of this level's words.
+      x: [
+        ["La noticia causó un gran ___ en las redes.", "revuelo", ["señuelo", "escollo", "desenlace"], "The news caused a great stir on social media.", "el revuelo = commotion, stir"],
+        ["El paro juvenil es la ___ de este país.", "lacra", ["ganga", "brecha", "penumbra"], "Youth unemployment is the scourge of this country.", "la lacra = scourge"],
+        ["Supo ___ todas las preguntas incómodas.", "esquivar", ["respaldar", "pulir", "vislumbrar"], "He managed to dodge all the awkward questions.", "esquivar = to dodge"],
+        ["Ningún dato ___ esa hipótesis.", "respalda", ["esquiva", "rumia", "pule"], "No data backs up that hypothesis.", "respaldar = to back, support"],
+        ["La prensa ha ___ sus palabras.", "tergiversado", ["paliado", "vislumbrado", "entorpecido"], "The press has twisted his words.", "tergiversar = to distort, twist"],
+        ["Aceptó ___, sin ninguna gana.", "a regañadientes", ["de entrada", "en vilo", "so pena de"], "He accepted reluctantly, with no enthusiasm at all.", "a regañadientes = reluctantly"],
+        ["Fue ___ en su respuesta: no habrá negociación.", "tajante", ["huraño", "desenfadado", "insólito"], "He was blunt in his reply: there will be no negotiation.", "tajante = categorical, blunt"],
+        ["Ese piso por tan poco dinero es una ___.", "ganga", ["lacra", "desidia", "brecha"], "That flat for so little money is a bargain.", "la ganga = bargain"],
+        ["Lo del sorteo era un ___: nadie ganó nada.", "bulo", ["auge", "rencor", "escollo"], "The prize draw was a hoax: nobody won anything.", "el bulo = hoax"],
+        ["Nos tuvo ___ hasta el último minuto.", "en vilo", ["de entrada", "a duras penas", "a raíz de"], "He kept us on tenterhooks until the last minute.", "en vilo = on tenterhooks"],
       ],
     },
   },

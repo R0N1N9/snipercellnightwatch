@@ -51,7 +51,7 @@ function flatten(bank) {
   for (const lv of LEVELS) {
     const L = bank.levels[lv] || {}, items = [];
     for (const pos of ['n', 'v', 'a', 'p']) for (const [t, en] of L[pos] || []) items.push({ kind: 'v', pos, lv, t, en, key: t });
-    for (const [s, a, o, en, note] of L.c || []) items.push({ kind: 'c', lv, s, a, o, en, note, key: s });
+    for (const [s, a, o, en, note] of [...(L.c || []), ...(L.x || [])]) items.push({ kind: 'c', lv, s, a, o, en, note, key: s });
     out[lv] = items;
   }
   return out;
@@ -88,7 +88,9 @@ export class Lingo {
     const level = LEVELS.includes(s.lgLevel) ? s.lgLevel : 'b1';
     const typed = s.lgStyle === 'type';
     this.voice = s.lgVoice !== false; // say each answer aloud in the language being learned
-    if (lang === this.lang && level === this.level && typed === this.typed) return;
+    const sent = s.lgMix === 'sent'; // sentences only: every question is a gap in a sentence
+    if (lang === this.lang && level === this.level && typed === this.typed && sent === this.sent) return;
+    this.sent = sent;
     this.lang = lang;
     this.level = level;
     this.typed = typed;
@@ -149,7 +151,7 @@ export class Lingo {
     let total = 0;
     const add = (list, w) => {
       for (const it of list || []) {
-        if (this.recent.includes(it.key) || (this.typed && it.pos === 'p')) continue;
+        if (this.recent.includes(it.key) || (this.typed && it.pos === 'p') || (this.sent && it.kind !== 'c')) continue;
         const box = this.boxes[it.key];
         total += w * BOX_W[box === undefined ? 2 : box];
         pool.push([it, total]);

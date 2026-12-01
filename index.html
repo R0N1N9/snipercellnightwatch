@@ -17,10 +17,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <!-- ?v= tags make browsers fetch fresh copies after an update (GitHub Pages caches files for 10 min). -->
-  <link rel="stylesheet" href="style.css?v=20261201lingo2" />
-  <link rel="stylesheet" href="src/multiverse/multiverse.css?v=20261201lingo2" />
-  <link rel="stylesheet" href="src/multiverse/input.css?v=20261201lingo2" />
-  <link rel="stylesheet" href="src/cell/cell.css?v=20261201lingo2" />
+  <link rel="stylesheet" href="style.css?v=20261201lingo3" />
+  <link rel="stylesheet" href="src/multiverse/multiverse.css?v=20261201lingo3" />
+  <link rel="stylesheet" href="src/multiverse/input.css?v=20261201lingo3" />
+  <link rel="stylesheet" href="src/cell/cell.css?v=20261201lingo3" />
   <script type="importmap">
     { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
   </script>
@@ -53,6 +53,7 @@
             <label class="field"><span>My level</span><select data-setting="lgLevel"><option value="a2">A2 · basics</option><option value="b1">B1 · intermediate</option><option value="b2">B2 · upper int.</option><option value="c1">C1 · advanced</option></select></label>
           </div>
           <label class="field"><span>I answer by</span><select data-setting="lgStyle"><option value="pick">Picking 1 of 4 (1 round each)</option><option value="type">Typing it (2 rounds each)</option></select></label>
+          <label class="field"><span>Questions</span><select data-setting="lgMix"><option value="mixed">Words, phrases and sentences</option><option value="sent">Sentences only (fill the gap)</option></select></label>
           <label class="check"><input data-setting="lgVoice" type="checkbox" /> Say each answer aloud</label>
         </div>
         <button id="btn-cell" class="cell-btn"><span class="cell-name"><span class="t-w">NIGHT</span>&nbsp;<span class="t-r">WATCH</span></span><em>co-op stealth</em></button>
@@ -188,6 +189,7 @@
             <label class="field"><span>My level</span><select data-setting="lgLevel"><option value="a2">A2 · basics</option><option value="b1">B1 · intermediate</option><option value="b2">B2 · upper int.</option><option value="c1">C1 · advanced</option></select></label>
           </div>
           <label class="field"><span>I answer by</span><select data-setting="lgStyle"><option value="pick">Picking 1 of 4 (1 round each)</option><option value="type">Typing it (2 rounds each)</option></select></label>
+          <label class="field"><span>Questions</span><select data-setting="lgMix"><option value="mixed">Words, phrases and sentences</option><option value="sent">Sentences only (fill the gap)</option></select></label>
           <label class="check"><input data-setting="lgVoice" type="checkbox" /> Say each answer aloud</label>
         </details>
         <button id="btn-join" class="primary">Join</button>
@@ -354,6 +356,7 @@
           <label class="field"><span>My level</span><select data-setting="lgLevel"><option value="a2">A2 · basics</option><option value="b1">B1 · intermediate</option><option value="b2">B2 · upper int.</option><option value="c1">C1 · advanced</option></select></label>
         </div>
         <label class="field"><span>I answer by</span><select data-setting="lgStyle"><option value="pick">Picking 1 of 4 (1 round each)</option><option value="type">Typing it (2 rounds each)</option></select></label>
+        <label class="field"><span>Questions</span><select data-setting="lgMix"><option value="mixed">Words, phrases and sentences</option><option value="sent">Sentences only (fill the gap)</option></select></label>
         <label class="check"><input data-setting="lgVoice" type="checkbox" /> Say each answer aloud</label>
       </div>
       <label class="field"><span>Sensitivity <em id="sens-val2">1.0</em></span><input id="in-sens2" type="range" min="0.3" max="2.5" step="0.05" value="1" /></label>
@@ -370,6 +373,6 @@
     </div>
   </div>
 
-  <script type="module" src="src/main.js?v=20261201lingo2"></script>
+  <script type="module" src="src/main.js?v=20261201lingo3"></script>
 </body>
 </html>

@@ -40,6 +40,17 @@ export default {
         ['Je ___ lève à sept heures.', 'me', ['se', 'te', 'moi'], 'I get up at seven.', 'reflexive pronoun for je'],
         ['Elle est plus grande ___ son frère.', 'que', ['de', 'comme', 'à'], 'She is taller than her brother.', 'plus ... que'],
       ],
+      // Vocabulary in context: same layout as c, the gap is one of this level's words.
+      x: [
+        ["J'ai perdu la ___ de la maison.", "clé", ["gare", "pluie", "chaussure"], "I lost the house key.", "la clé = key"],
+        ["Il pleut : prends ton ___.", "manteau", ["fromage", "billet", "voisin"], "It's raining: take your coat.", "le manteau = coat"],
+        ["Le train part de la ___ à huit heures.", "gare", ["cuisine", "fenêtre", "clé"], "The train leaves the station at eight.", "la gare = train station"],
+        ["Je suis ___ : je vais dormir.", "fatigué", ["propre", "cher", "gentil"], "I'm tired: I'm going to sleep.", "fatigué = tired"],
+        ["Ce sac est trop ___ pour moi.", "lourd", ["souvent", "déjà", "en retard"], "This bag is too heavy for me.", "lourd = heavy"],
+        ["N'oublie pas d'___ du pain.", "acheter", ["attendre", "fermer", "gagner"], "Don't forget to buy bread.", "acheter = to buy"],
+        ["Tu peux ___ la porte, s'il te plaît ?", "fermer", ["gagner", "apporter", "se lever"], "Can you close the door, please?", "fermer = to close"],
+        ["Ouvre la ___, il fait chaud.", "fenêtre", ["pluie", "boulangerie", "chaussure"], "Open the window, it's hot.", "la fenêtre = window"],
+      ],
     },
     b1: {
       n: [
@@ -76,6 +87,17 @@ export default {
         ["Les fleurs que j'ai ___ sont belles.", 'achetées', ['acheté', 'achetés', 'acheter'], 'The flowers I bought are beautiful.', 'agreement with a direct object placed before avoir'],
         ['Il a arrêté ___ fumer.', 'de', ['à', 'pour', 'en'], 'He stopped smoking.', 'arrêter de + infinitive'],
         ['Je me souviens ___ ce jour.', 'de', ['à', 'sur', 'pour'], 'I remember that day.', 'se souvenir de'],
+      ],
+      // Vocabulary in context: same layout as c, the gap is one of this level's words.
+      x: [
+        ["Le ___ de cet appartement est trop cher.", "loyer", ["colis", "dossier", "quartier"], "The rent for this flat is too expensive.", "le loyer = rent"],
+        ["Il y a une ___ des trains demain.", "grève", ["banlieue", "réunion", "poubelle"], "There's a train strike tomorrow.", "la grève = strike"],
+        ["Je suis coincé dans un ___ depuis une heure.", "embouteillage", ["loyer", "rendez-vous", "chômage"], "I've been stuck in a traffic jam for an hour.", "l'embouteillage = traffic jam"],
+        ["Je peux t'___ ton stylo ?", "emprunter", ["déménager", "remercier", "éteindre"], "Can I borrow your pen?", "emprunter = to borrow"],
+        ["N'oublie pas d'___ la lumière en partant.", "éteindre", ["louer", "prévenir", "réussir"], "Don't forget to switch off the light when you leave.", "éteindre = to switch off"],
+        ["Les voisins sont très ___ : je n'arrive pas à dormir.", "bruyants", ["étroits", "gratuits", "drôles"], "The neighbours are very noisy: I can't sleep.", "bruyant = noisy"],
+        ["L'entrée du musée est ___ le dimanche.", "gratuite", ["étroite", "bruyante", "inquiète"], "Museum entry is free on Sundays.", "gratuit = free (no cost)"],
+        ["Dépêche-toi, on va ___ le train !", "rater", ["louer", "remercier", "prévenir"], "Hurry up, we're going to miss the train!", "rater = to miss"],
       ],
     },
     b2: {
@@ -116,6 +138,17 @@ export default {
         ['Il a réussi ___ convaincre le jury.', 'à', ['de', 'pour', 'par'], 'He managed to convince the jury.', 'réussir à + infinitive'],
         ["Plus je lis, ___ j'apprends.", 'plus', ['le plus', 'mieux', 'tant'], 'The more I read, the more I learn.', 'plus ..., plus ...'],
         ['Quoi que tu ___, je te soutiendrai.', 'fasses', ['fais', 'feras', 'ferais'], "Whatever you do, I'll support you.", 'quoi que + subjonctif'],
+      ],
+      // Vocabulary in context: same layout as c, the gap is one of this level's words.
+      x: [
+        ["Il y a une ___ de médecins dans la région.", "pénurie", ["preuve", "retraite", "démarche"], "There's a shortage of doctors in the region.", "la pénurie = shortage"],
+        ["Sans ___, le juge ne peut pas le condamner.", "preuve", ["retraite", "réseau", "hausse"], "Without proof, the judge can't convict him.", "la preuve = proof"],
+        ["Elle a fini par ___ qu'elle avait menti.", "avouer", ["éviter", "nuire", "résoudre"], "She ended up admitting she had lied.", "avouer = to confess"],
+        ["Il ___ être médecin, mais il n'a aucun diplôme.", "prétend", ["évite", "atteint", "soulage"], "He claims to be a doctor, but he has no degree.", "prétendre = to claim (not to pretend)"],
+        ["Fumer ___ gravement à la santé.", "nuit", ["gère", "trompe", "avoue"], "Smoking seriously harms your health.", "nuire à = to harm"],
+        ["Je suis ___ du résultat : j'espérais mieux.", "déçu", ["fier", "sensible", "quasiment"], "I'm disappointed with the result: I was hoping for better.", "déçu = disappointed"],
+        ["Il travaille ___ à Lyon, mais il cherche ailleurs.", "actuellement", ["éventuellement", "néanmoins", "davantage"], "He currently works in Lyon, but he's looking elsewhere.", "actuellement = currently (not actually)"],
+        ["Elle est sortie ___ la pluie.", "malgré", ["davantage", "auparavant", "néanmoins"], "She went out despite the rain.", "malgré = despite"],
       ],
     },
     c1: {
@@ -158,6 +191,17 @@ export default {
         ["Je ne suis pas sûr qu'il ___ compris.", 'ait', ['a', 'avait', 'aura'], "I'm not sure he understood.", 'doubt in the main clause: subjonctif passé'],
         ["___ il a besoin, c'est de repos.", 'Ce dont', ['Ce que', 'Ce qui', 'Dont'], 'What he needs is rest.', 'avoir besoin de: ce dont'],
         ["Il parle comme s'il ___ tout.", 'savait', ['sache', 'saurait', 'sait'], 'He talks as if he knew everything.', 'comme si + imparfait'],
+      ],
+      // Vocabulary in context: same layout as c, the gap is one of this level's words.
+      x: [
+        ["La réforme a provoqué un ___ dans l'opposition.", "tollé", ["leurre", "fléau", "dénouement"], "The reform caused an outcry among the opposition.", "le tollé = outcry"],
+        ["Le chômage reste le ___ de cette région.", "fléau", ["tollé", "revirement", "leurre"], "Unemployment remains the scourge of this region.", "le fléau = scourge"],
+        ["Il a su ___ toutes les questions gênantes.", "esquiver", ["étayer", "peaufiner", "galvauder"], "He managed to dodge all the awkward questions.", "esquiver = to dodge"],
+        ["Il lui reste à ___ son discours avant demain.", "peaufiner", ["bafouer", "entraver", "déceler"], "He still has to polish his speech before tomorrow.", "peaufiner = to refine, polish"],
+        ["Aucun chiffre ne vient ___ cette hypothèse.", "étayer", ["esquiver", "galvauder", "ressasser"], "No figure backs up this hypothesis.", "étayer = to back up"],
+        ["L'accueil du public a été ___ : ni enthousiasme ni rejet.", "mitigé", ["inouï", "farouche", "sournois"], "The public's reception was lukewarm: neither enthusiasm nor rejection.", "mitigé = mixed, lukewarm"],
+        ["Elle a compris ___ que quelque chose n'allait pas.", "d'emblée", ["voire", "quitte à", "pour autant"], "She understood right away that something was wrong.", "d'emblée = right from the start"],
+        ["Il faut des mois, ___ des années, pour s'en remettre.", "voire", ["d'emblée", "quitte à", "pour autant"], "It takes months, or even years, to get over it.", "voire = or even"],
       ],
     },
   },

@@ -494,13 +494,13 @@ A duel mode for two people learning languages, chosen by the host under **Mode**
 - **A miss** shows the right answer (and, for grammar, the rule), locks the panel for a few seconds and resets your streak. The item comes back a few questions later.
 - While the panel is up you can still move and look, but you can't shoot or scope. **R** or fire closes it.
 - **Each player sets their own language, level and answer style** (main menu when the mode is selected, the join screen, or the pause menu mid-match): French or Spanish; A2, B1, B2 or C1; and either picking one of four (keys 1–4, or tap) or typing the answer, which loads double. Typed answers ignore accents, capitals and a leading article, and forgive one wrong letter in a longer word. Questions come mostly from your level, with some review from the level below.
-- **What it asks:** vocabulary and everyday phrases in both directions (see the word and pick the meaning, or see the meaning and pick the word), idioms and false friends at the higher levels, and fill-the-gap grammar (ser/estar, por/para, subjunctive triggers, past tenses, pronouns, agreement).
+- **What it asks:** vocabulary and everyday phrases in both directions (see the word and pick the meaning, or see the meaning and pick the word), idioms and false friends at the higher levels, and fill-the-gap sentences with the English underneath: some test grammar (ser/estar, por/para, subjunctive triggers, past tenses, pronouns, agreement), the rest put one of the level's words in context. Set **Questions** to *Sentences only* to get nothing but the gaps.
 - **You hear it.** Each answer is read aloud in French or Spanish once you've answered, right or wrong, using the voices built into your browser or device (so quality varies; untick *Say each answer aloud* to turn it off).
 - **It remembers what you miss.** Each item's record is kept on your device, so words you get wrong come up more often in later matches and words you know come up less.
 - Round cards show both players' tallies; the match card lists what you missed, to look over before the rematch.
 - The AI earns a round every 5–10 s (by difficulty) instead of translating.
 
-The questions are in `src/lingo/bank-fr.js` and `src/lingo/bank-es.js` (about 240 items each); add to the lists there, or copy one to add a language and register it in `src/lingo/lingo.js`.
+The questions are in `src/lingo/bank-fr.js` and `src/lingo/bank-es.js` (about 280 items each); add to the lists there, or copy one to add a language and register it in `src/lingo/lingo.js`.
 
 ## "Do you want to develop an app?"
 
