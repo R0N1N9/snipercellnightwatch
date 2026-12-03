@@ -115,7 +115,7 @@ export class LoadoutPanel {
     this.open = false;
     const wrap = document.createElement('div');
     wrap.id = 'loadout';
-    wrap.innerHTML = `<div class="lo-card"><div class="sb-head"><span>// LOADOUT — pick one per slot</span><button class="sb-x">×</button></div>
+    wrap.innerHTML = `<div class="lo-card"><div class="sb-head"><span>LOADOUT</span><button class="sb-x">×</button></div>
       <div class="lo-body"></div><p class="sb-foot">Changes apply now and reset this round's tool charges. L or Esc closes.</p></div>`;
     document.body.appendChild(wrap);
     this.wrap = wrap;

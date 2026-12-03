@@ -14,14 +14,14 @@ export const PRESETS = {
     name: 'Halo',
     short: 'HALO',
     feel: 'Halo',
-    desc: 'The default: instant hit, dead straight, no wind and no scope sway. 5× / 10× / 20× zoom. Pure reflex.',
+    desc: 'Instant hit, dead straight, no wind and no scope sway. 5× / 10× / 20× zoom.',
     gravity: 0, drag: 0, wind: 0, speed: 40, sway: 0, hitbox: 1.25, zooms: [5, 10, 20], range: 'close',
   },
   cod: {
     name: 'Call of Duty',
     short: 'COD',
     feel: 'Call of Duty',
-    desc: 'Fast bullets with light drop and no wind. Lead a little, hold over a little.',
+    desc: 'Fast bullets with light drop and no wind.',
     gravity: 0.35, drag: 0.5, wind: 0, speed: 1.6, sway: 1, hitbox: 1.15, zooms: null, range: 'medium',
   },
   bf: {
@@ -35,16 +35,16 @@ export const PRESETS = {
     name: 'Simulation',
     short: 'SIM',
     feel: 'Sniper Elite / ARMA',
-    desc: 'Heavier drag and strong wind. Every long shot needs a range and a wind call.',
+    desc: 'Heavier drag and strong wind.',
     gravity: 1, drag: 1.35, wind: 1.6, speed: 1, sway: 1.2, hitbox: 1, zooms: null, range: 'extreme',
   },
 };
 
 // Graphics looks (applied by src/look.js and the grade pass in game.js).
 export const LOOKS = {
-  inked: { name: 'Inked', sub: 'cel + ink', desc: 'Bold black ink lines around everything and flat, cel-shaded color. The default.' },
-  og: { name: 'OG', sub: 'original', desc: 'The original look: soft shading, a light silhouette outline and a filmic grade.' },
-  hero: { name: 'Hero', sub: 'toon + outlines', desc: 'Inked, plus a shading ramp per material, a moon rim, a small specular hit and crisp outlines around every figure, gun and prop.' },
+  inked: { name: 'Inked', sub: 'cel + ink', desc: 'Black ink lines and flat, cel-shaded color.' },
+  og: { name: 'OG', sub: 'original', desc: 'Soft shading, a light silhouette outline and a filmic grade.' },
+  hero: { name: 'Hero', sub: 'toon + outlines', desc: 'Inked, plus toon shading ramps, rim light and outlines on figures, guns and props.' },
 };
 
 export const DEFAULT_RULES = { preset: 'halo', ...PRESETS.halo, autoZero: true, look: 'inked' };
