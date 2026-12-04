@@ -426,8 +426,8 @@ The **Staging area · Loadout** screen shows each operator in full kit on a turn
 - **Pings and requests:** tap Q or PING for a quick ping. Hold for the wheel: LOOK, ENEMY, MOVE, HOLD, ON ME, COVER, SYNC and SNIPER POS, plus SUPPLY, SCAN, EMP, DECOY, LIGHTS and DRONE requests. The spotter approves with Y / SEND.
 - **Radio:** operators and ISR Overwatch talk over a tactical squad net, in short, clipped lines with a beat between transmissions. Turn **Radio voices** off on the NightWatch screen or in the pause menu to get subtitles only.
   - **Radio chatter** (NightWatch screen or pause menu): **BALANCED** (default) speaks a five-line Overwatch brief (the rest goes to the comms log as text), keeps the net quiet for 30 s after it, and spaces out optional callouts (contacts, ranges, "marked"); **FULL** is every line and callout; **QUIET** keeps only orders, warnings and objectives. Ra and Rōnin swapped voices: Ra now speaks with the voice Rōnin used to have, and the other way round. Every operator line is recorded, including the binocular firing calls and range callouts, which are strung together from recorded pieces ("Target, X-ray." + "150 meters." + "Walking left, lead him." + "Send it."), so they're always in the operator's own voice. If a line ever has no recording and the device has no suitable male voice, it shows as a subtitle only: it never falls back to the device's default voice.
-  - Every scripted line is pre-recorded with neural male voices (Kokoro, full-precision model), one per speaker: Ra, Rōnin and Overwatch, at their natural pace and only nudged down in pitch.
-  - The recordings get a clean headset-comms treatment: 180 Hz–5.5 kHz band, a presence lift, light saturation and compression, levelled to the same loudness with no clipping, at 64 kbit/s. (The old chain's Codec2 vocoder layer, chorus and heavy pitch-down, which made voices warbly and robotic, are gone.)
+  - Every scripted line is pre-recorded with neural male voices, one per speaker: Ra (deep American), Rōnin (American) and Overwatch (a low, calm American dispatcher). Voices are pitched down with their character preserved, at a natural, unhurried pace.
+  - The recordings get a radio treatment: mostly the natural voice with a lighter Codec2 digital-radio layer, band-limited to radio width, with presence and compression.
   - In the game each line opens with a mic click and a burst of static, sits on a crackling static bed with dropouts, and ends on a squelch tail; Overwatch adds a talk-permit chirp.
   - Every line is **subtitled** as a terminal entry: the callsign, then the line typed out, cleared when it ends. Overwatch opens each op with a short, clipped brief. A line without a recording, or the offline single-file build, falls back to the browser's own voice.
 - **Chat:** text chat on Enter. Voice chat (M / K) works in online co-op.
@@ -562,10 +562,10 @@ Matchmaking uses the free public PeerJS broker only to exchange connection detai
 
 ```
 pip install kokoro-onnx soundfile        # plus ffmpeg (with rubberband)
-python3 tools/vo/generate.py kokoro-v1.0.onnx voices-v1.0.bin
+python3 tools/vo/generate.py kokoro-v1.0.int8.onnx voices-v1.0.bin
 ```
 
-The two model files are on the kokoro-onnx releases page (use the full-precision `kokoro-v1.0.onnx`, not the int8 one). Existing clips are kept; only new lines are rendered (`--force` re-renders everything).
+The two model files are on the kokoro-onnx releases page (use the int8 model: the shipped clips were rendered with it, so new lines match). Existing clips are kept; only new lines are rendered (`--force` re-renders everything).
 
 **ElevenLabs:** for the best voices, render with an ElevenLabs API key instead (same radio treatment, same file names, so the game picks them up as-is):
 
