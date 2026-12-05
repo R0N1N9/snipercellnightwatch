@@ -5,7 +5,7 @@ import { crestAt, DAM_X, DAM_TOP, LIFT_X } from './terrain.js';
 import { DIFFICULTY } from './bot.js';
 
 const PANEL_HTML = `
-  <div class="sb-head"><span>// SANDBOX TOOLS</span><button class="sb-x" data-sb="close">×</button></div>
+  <div class="sb-head"><span>SANDBOX TOOLS</span><button class="sb-x" data-sb="close">×</button></div>
   <div class="sb-sec"><h4>Teleport</h4>
     <div class="sb-grid">
       <button data-tp="s">S ridge</button><button data-tp="n">N ridge</button>

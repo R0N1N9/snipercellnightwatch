@@ -6,7 +6,7 @@ import { crestAt } from './terrain.js';
 import { RULES, PRESETS } from './rules.js';
 
 export const RANGES = {
-  close: { name: 'Close', dist: '~250 m', desc: 'Both sides start on the valley floor between the town and the meadow. Fast, close fights.' },
+  close: { name: 'Close', dist: '~250 m', desc: 'Both sides start on the valley floor between the town and the meadow.' },
   medium: { name: 'Medium', dist: '~500 m', desc: 'Both sides start down on the forward slopes, in the trees.' },
   long: { name: 'Long', dist: '~800 m', desc: 'Ridgeline to ridgeline across the valley.' },
   extreme: { name: 'Extreme', dist: '~1150 m', desc: 'Opposite ridges at opposite ends of the valley: a long diagonal shot.' },

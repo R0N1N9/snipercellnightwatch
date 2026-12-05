@@ -139,7 +139,6 @@ function updateTitle() {
   const on = polloOn();
   // The game is Sniper Cell; in the Pollo Hermano suit the menu wears its old name.
   $('title').innerHTML = on ? 'DRAXXED<br />SKLOUNST' : 'SNIPER<br />CELL';
-  $('tagline').textContent = on ? 'One pollo. Two hermanos. Eight hundred sauce packets.' : 'One valley. Two rifles. Eight hundred metres.';
   document.title = on ? 'Draxxed Sklounst' : 'Sniper Cell';
   document.body.classList.toggle('reckoning', on);
   $('in-name').placeholder = on ? 'Pollo' : 'Ghost';
@@ -175,18 +174,15 @@ function renderStyle() {
   const styleBtns = Object.entries(PRESETS).map(([k, p]) => `<button class="${r.preset === k ? 'on' : ''}" data-preset="${k}" title="Like ${p.feel}"><b>${p.short}</b><i>${SUB[k] || ''}</i></button>`);
   styleBtns.push(`<button class="${r.preset === 'custom' ? 'on' : ''}" data-preset="custom"><b>CUSTOM</b><i>your mix</i></button>`);
   $('style-presets').innerHTML = styleBtns.join('');
-  $('style-desc').textContent = PRESETS[r.preset] ? `Like ${PRESETS[r.preset].feel}. ${PRESETS[r.preset].desc}` : 'Set drop, bullet speed, wind, drag, sway and hitbox size yourself.';
+  $('style-desc').textContent = PRESETS[r.preset] ? PRESETS[r.preset].desc : 'Set drop, bullet speed, wind, drag, sway and hitbox size yourself.';
   $('style-custom').style.display = r.preset === 'custom' ? '' : 'none';
   document.querySelectorAll('[data-sr]').forEach((el) => { el.value = String(r[el.dataset.sr]); });
   document.querySelectorAll('[data-sv]').forEach((el) => { el.textContent = `${Math.round(r[el.dataset.sv] * 100)}%`; });
   $('style-autozero').checked = !!r.autoZero;
   const def = (PRESETS[r.preset] && PRESETS[r.preset].range) || 'long';
   const cur = RANGES[r.range] ? r.range : def;
-  if ($('brief-range')) $('brief-range').textContent = RANGES[cur].dist.toUpperCase();
-  if ($('brief-range-l')) $('brief-range-l').textContent = `${RANGES[cur].name.toLowerCase()} range`;
   // Shooting distance bar: each range labelled with the game it plays like.
   const sel = RANGES[r.range] ? r.range : 'auto';
-  const GAME = { close: 'Halo', medium: 'Call of Duty', long: 'Battlefield', extreme: 'ARMA / Sniper Elite' };
   // Same order as the styles above, so each distance sits under the style it suits (AUTO under CUSTOM).
   $('style-range').innerHTML = [...['close', 'medium', 'long', 'extreme'].map((k) => `<button class="${sel === k ? 'on' : ''}" data-range="${k}"><b>${RANGES[k].name.toUpperCase()}</b><i>${RANGES[k].dist}</i></button>`),
     `<button class="${sel === 'auto' ? 'on' : ''}" data-range="auto"><b>AUTO</b><i>${RANGES[def].name}</i></button>`].join('');
@@ -194,7 +190,7 @@ function renderStyle() {
   $('style-look').innerHTML = Object.entries(LOOKS).map(([k, l]) => `<button class="${r.look === k ? 'on' : ''}" data-look="${k}"><b>${l.name.toUpperCase()}</b><i>${l.sub}</i></button>`).join('');
   $('look-desc').textContent = LOOKS[r.look].desc;
   if ($('in-look')) $('in-look').value = r.look;
-  $('range-desc').textContent = sel === 'auto' ? `Follows the style: ${RANGES[def].name} (${RANGES[def].dist}, like ${GAME[def]}). ${RANGES[def].desc}` : `Like ${GAME[sel]} (${RANGES[sel].dist}). ${RANGES[sel].desc}`;
+  $('range-desc').textContent = sel === 'auto' ? `Follows the style: ${RANGES[def].name} (${RANGES[def].dist}). ${RANGES[def].desc}` : RANGES[sel].desc;
 }
 $('style-presets').onclick = (e) => {
   const b = e.target.closest('[data-preset]');
@@ -249,18 +245,13 @@ $('in-invert').onchange = (e) => store.set('invert', (settings.invertY = e.targe
 $('in-toggle').onchange = (e) => store.set('toggle', (settings.scopeToggle = e.target.checked));
 $('in-cant').onchange = (e) => store.set('pistolCant', (settings.pistolCant = e.target.checked));
 
-// NightWatch screens (and loading into it) say INFILTRATION and carry the op's own line;
-// everything else is the TACTICAL DUEL.
+// NightWatch screens (and loading into it) carry the op's own title.
 let loadingCell = false;
 const CELL_PANELS = new Set(['panel-cell', 'panel-staging']);
 function setModeHeader(cell) {
-  $('kicker-mode').textContent = cell ? '// INFILTRATION' : '// TACTICAL DUEL';
   // NightWatch selected: SNIPER CELL: NIGHTWATCH (night cyan, watch red).
   if (cell && !polloOn()) { $('title').innerHTML = 'SNIPER<br />CELL:<span class="nw-title"><span class="t-c">NIGHT</span><span class="t-r">WATCH</span></span>'; document.title = 'Sniper Cell: NightWatch'; }
   else updateTitle();
-  const tl = $('tagline');
-  if (cell) { if (!tl.dataset.duel) tl.dataset.duel = tl.textContent; tl.textContent = 'Night op at the Kestrel Ridge data center: break in, upload the malware, pull the archive drive, and get it out.'; tl.classList.add('cell-tag'); }
-  else if (tl.dataset.duel) { tl.textContent = tl.dataset.duel; delete tl.dataset.duel; tl.classList.remove('cell-tag'); }
 }
 function showPanel(id) {
   if (id !== 'panel-loading') loadingCell = false;
@@ -564,10 +555,6 @@ const openLab = async () => {
     });
 };
 $('btn-lab').onclick = openLab;
-document.querySelectorAll('.rec').forEach((el) => {
-  if (params.get('join')) el.remove();
-  else el.addEventListener('click', openLab);
-});
 
 // Sandbox
 $('btn-sandbox').onclick = () => {
@@ -729,7 +716,7 @@ $('panel-staging').addEventListener('click', (e) => {
   renderStaging();
 });
 const cellSet = { role: store.get('cellRole', 'shooter'), diff: store.get('cellDiff', 'operative'), names: store.get('cellNames', {}), mission: store.get('cellMission', 'nightwatch'), insert: store.get('cellInsert', 'draw'), layout: store.get('cellLayout', 'standard') };
-const MISSION_DESC = { nightwatch: 'Sentinel: SENTINEL\u2019s augmented night garrison \u2014 cowardly officers, shielded juggernauts with energy blades, bulwarks behind hard-light walls, beam-rifle snipers on the towers.', infiltration: 'Spec Ops: the original op against a crew of human security guards.' };
+const MISSION_DESC = { nightwatch: 'Augmented garrison: officers, shielded juggernauts, bulwarks, tower snipers.', infiltration: 'Human security guards.' };
 const cellName = (role) => ((cellSet.names[role] || '').trim() || CELL_CALL[role]).replace(/[<>&"]/g, '').slice(0, 16);
 function syncCell() {
   document.querySelectorAll('#panel-cell .cell-role').forEach((b) => b.classList.toggle('on', b.dataset.role === cellSet.role));
@@ -761,8 +748,7 @@ $('btn-cell-stage').onclick = () => { renderStaging(); showPanel('panel-staging'
 {
   const key = 'draxxed.cellChatter', L = ['balanced', 'full', 'quiet'];
   const get = () => { try { const v = localStorage.getItem(key); return L.includes(v) ? v : 'balanced'; } catch { return 'balanced'; } };
-  const DESC = { balanced: 'short brief, fewer callouts', full: 'every line and callout', quiet: 'orders and warnings only' };
-  const label = () => { $('btn-cell-chatter').innerHTML = `Radio chatter: <em class="cur">${get().toUpperCase()} \u00B7 ${DESC[get()]}</em>`; };
+  const label = () => { $('btn-cell-chatter').innerHTML = `Radio chatter: <em class="cur">${get().toUpperCase()}</em>`; };
   label();
   $('btn-cell-chatter').onclick = () => { try { localStorage.setItem(key, L[(L.indexOf(get()) + 1) % L.length]); } catch {} label(); };
 }
