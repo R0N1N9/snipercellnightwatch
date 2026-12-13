@@ -3,7 +3,7 @@
 // They're plain [data-setting] controls: main.js stores and syncs them like every other setting.
 import { LESSON_LANGS, lessonSummary } from './lesson.js';
 
-const LEVEL_OPTS = '<option value="a2">A2 · basics</option><option value="b1">B1 · intermediate</option><option value="b2">B2 · upper int.</option><option value="c1">C1 · advanced</option>';
+const LEVEL_OPTS = '<option value="auto">Auto (moves with you)</option><option value="a2">A2 · basics</option><option value="b1">B1 · intermediate</option><option value="b2">B2 · upper int.</option><option value="c1">C1 · advanced</option>';
 const LANG_OPTS = Object.entries(LESSON_LANGS).map(([k, [name]]) => `<option value="${k}">${name}</option>`).join('');
 
 function html(where) {
@@ -22,7 +22,8 @@ function html(where) {
     `<label class="field"><span>I'm learning</span><select data-setting="lgLang"><option value="es">Spanish</option><option value="fr">French</option></select></label>` +
     `<label class="field"><span>My level</span><select data-setting="lgLevel">${LEVEL_OPTS}</select></label>` +
     `</div>` +
-    `<label class="field"><span>I answer by</span><select data-setting="lgStyle"><option value="pick">Picking 1 of 4 (1 round each)</option><option value="type">Typing it (2 rounds each)</option></select></label>` +
+    `<label class="field"><span>I answer by</span><select data-setting="lgStyle"><option value="mix">A mix of both (typed ones load 2)</option><option value="pick">Picking 1 of 4 (1 round each)</option><option value="type">Typing it (2 rounds each)</option></select></label>` +
+    `<label class="field lg-pickby"><span>I pick by</span><select data-setting="lgPick"><option value="shoot">Shooting the answer in the sky (pistol)</option><option value="keys">Keys 1–4 or taps</option></select></label>` +
     `<label class="field"><span>Questions</span><select data-setting="lgMix"><option value="mixed">Built-in words, phrases and sentences</option><option value="sent">Built-in sentences only (fill the gap)</option><option value="lesson">My lesson words (below)</option></select></label>` +
     `<label class="check"><input data-setting="lgVoice" type="checkbox" /> Say each answer aloud</label>` +
     `</div>` +
@@ -41,6 +42,7 @@ export function syncLingoSetup(s) {
   document.querySelectorAll('.lg-setup').forEach((el) => {
     const q = (c) => el.querySelector(c);
     q('.lg-learn').style.display = tutor ? 'none' : '';
+    q('.lg-pickby').style.display = s.lgStyle === 'type' ? 'none' : '';
     q('.lg-role-hint').textContent = tutor
       ? "Your learner practises the lesson words below (or their own level if it's empty). You see each answer live and can accept a close one (Y, or tap ✓). You get a round every 7 s."
       : 'Reload (R) opens a question; every right answer loads a round. If your tutor sets lesson words, you get those.';

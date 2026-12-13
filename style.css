@@ -503,3 +503,7 @@ body.touch #lg-coach { top: auto; bottom: 34%; right: 8px; width: min(260px, 38v
 .lg-review i { font-style: normal; font-weight: 500; color: var(--ink-dim); }
 .lg-copy { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
 .lg-copy button { flex: 1; min-width: 140px; margin: 0; padding: 7px 10px; font-size: 12px; }
+#lingo.shoot .lg-opts { display: none; }
+/* Shooting the answers: the question drops low so the plates in the sky stay clear. */
+#lingo.shoot { bottom: 4%; gap: 4px; padding-top: 8px; }
+body.touch #lingo.shoot { top: auto; bottom: 3%; }

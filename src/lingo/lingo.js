@@ -16,6 +16,7 @@
 import FR from './bank-fr.js';
 import ES from './bank-es.js';
 import { parseLesson, lessonLine, LESSON_LANGS, LESSON_MAX } from './lesson.js';
+import { SkyTargets } from './sky.js';
 
 export const LANGS = { fr: FR, es: ES };
 export const LEVELS = ['a2', 'b1', 'b2', 'c1'];
@@ -28,6 +29,8 @@ const BOX_W = [4, 3, 2, 1.2, 0.7, 0.35]; // how often an item comes up, by Leitn
 export const TUTOR_T = 7; // the tutor earns a round this often (seconds of live play)
 const SLOW_MS = 6000; // right, but slower than this on average: worth another look
 const FEED_N = 6; // answers shown in the coach panel
+const MIX_TYPED = 0.35; // Mixed style: the share of questions that ask you to type
+const AUTO_N = 8, AUTO_UP = 7, AUTO_DOWN = 4; // auto level: window, step up at, step down at
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -127,6 +130,7 @@ export class Lingo {
     this.tutorT = 0;
     this.sentLesson = null;
     this._build();
+    this.sky = new SkyTargets(game);
     this.configure(game.settings || {});
   }
 
@@ -135,8 +139,13 @@ export class Lingo {
   configure(s) {
     this.s = s;
     const lang = LANGS[s.lgLang] ? s.lgLang : 'es';
-    const level = LEVELS.includes(s.lgLevel) ? s.lgLevel : 'b1';
+    // Auto: the level moves with your accuracy (see _autoLevel), remembered per language.
+    const auto = s.lgLevel === 'auto';
+    let level = LEVELS.includes(s.lgLevel) ? s.lgLevel : 'b1';
+    if (auto) { try { level = localStorage.getItem('draxxed.lingo.auto.' + lang) || 'b1'; } catch {} if (!LEVELS.includes(level)) level = 'b1'; }
     const typed = s.lgStyle === 'type';
+    this.mix = s.lgStyle === 'mix'; // some picked, some typed
+    this.shootPick = s.lgPick !== 'keys'; // picked answers: shoot the target in the sky (or keys / taps)
     const role = s.lgRole === 'tutor' ? 'tutor' : 'learn';
     this.voice = s.lgVoice !== false; // say each answer aloud in the language being learned
     const sent = s.lgMix === 'sent'; // sentences only: every question is a gap in a sentence
@@ -146,7 +155,7 @@ export class Lingo {
       else if (s.lgMix === 'lesson' && String(s.lgLesson || '').trim()) lesson = { text: s.lgLesson, lang: s.lgLessonLang };
     }
     const lessonSig = lesson ? lesson.lang + '|' + lesson.text : '';
-    const sig = [lang, level, typed, sent, role, lessonSig].join('#');
+    const sig = [lang, auto || level, typed, sent, role, lessonSig].join('#');
     if (role === 'tutor') this._sendLesson();
     if (sig === this.sig) return;
     this.sig = sig;
@@ -154,6 +163,8 @@ export class Lingo {
     this.sent = sent;
     this.lang = lang;
     this.level = level;
+    this.auto = auto;
+    this.recentRight = [];
     this.typed = typed;
     this.bank = LANGS[lang];
     this.items = flatten(this.bank);
@@ -177,7 +188,28 @@ export class Lingo {
   get label() {
     if (this.role === 'tutor') return 'Tutor';
     if (this.lesson) return `${this.lesson.name} lesson`;
-    return `${this.bank.name} ${this.level.toUpperCase()}`;
+    return `${this.bank.name} ${this.level.toUpperCase()}${this.auto ? ' (auto)' : ''}`;
+  }
+
+  // Auto level: over the last AUTO_N built-in questions, AUTO_UP right moves you up a level and
+  // AUTO_DOWN or fewer moves you down. Both players end up at the edge of what they know, so a
+  // fluent player and a beginner reload at about the same rate.
+  _autoLevel(right) {
+    if (!this.auto || this.lesson) return;
+    const w = this.recentRight;
+    w.push(right);
+    if (w.length > AUTO_N) w.shift();
+    if (w.length < AUTO_N) return;
+    const ok = w.filter(Boolean).length, i = LEVELS.indexOf(this.level);
+    const to = ok >= AUTO_UP && i < LEVELS.length - 1 ? i + 1 : ok <= AUTO_DOWN && i > 0 ? i - 1 : i;
+    if (to === i) return;
+    this.level = LEVELS[to];
+    w.length = 0;
+    this.retry.length = 0;
+    this.recent.length = 0;
+    try { localStorage.setItem('draxxed.lingo.auto.' + this.lang, this.level); } catch {}
+    this.g.hud.message('', `${to > i ? 'Level up' : 'Easing off'}: ${this.bank.english} ${this.level.toUpperCase()}`, 2);
+    this._head();
   }
   get langName() {
     return this.lesson ? this.lesson.name : this.bank.english;
@@ -238,7 +270,7 @@ export class Lingo {
     this.ui.streak.textContent = s > 0 ? `STREAK ${s}${(s + 1) % STREAK_BONUS === 0 ? ' · NEXT +1' : ''}` : '';
     const touch = this.g.input.touch && !this.g.input.mouseMode;
     const typed = this.q ? this.q.typed : this.typed;
-    this.ui.keys.textContent = typed ? (touch ? 'Tap the box, type, ⏎' : 'Type · Enter · Tab to close') : touch ? 'Tap an answer' : '1–4 answer · R or fire to close';
+    this.ui.keys.textContent = typed ? (touch ? 'Tap the box, type, ⏎' : 'Type · Enter · Tab to close') : this.shootPick ? (touch ? 'Shoot your answer in the sky' : 'Shoot your answer in the sky · R to close') : touch ? 'Tap an answer' : '1–4 answer · R or fire to close';
   }
 
   // ---- Choosing what to ask --------------------------------------------------
@@ -288,14 +320,14 @@ export class Lingo {
     let q;
     if (it.kind === 'c') {
       const o = this._others(it);
-      q = { it, gap: true, sub: it.en, answer: it.a, options: shuffle([it.a, ...o]), full: it.s.replace('___', it.a), note: it.note, typed: this.typed || o.length < 3 };
+      q = { it, gap: true, sub: it.en, answer: it.a, options: shuffle([it.a, ...o]), full: it.s.replace('___', it.a), note: it.note, typed: this.typed || o.length < 3 || (this.mix && Math.random() < MIX_TYPED) };
     } else {
       // Recognition (their word, pick the meaning) or production (the meaning, pick their word).
       let produce = this.typed || Math.random() < 0.5;
       let side = produce ? 't' : 'en';
       let o = this._others(it, side);
-      const typed = this.typed || o.length < 3;
-      if (typed && !produce) { produce = true; side = 't'; } // typing is always into the language
+      const typed = this.typed || o.length < 3 || (this.mix && it.pos !== 'p' && Math.random() < MIX_TYPED);
+      if (typed && !produce) { produce = true; side = 't'; o = this._others(it, side); } // typing is always into the language
       q = {
         it,
         typed,
@@ -320,6 +352,10 @@ export class Lingo {
     u.fb.className = 'lg-fb';
     this.el.classList.remove('right', 'wrong');
     this.el.classList.toggle('typed', q.typed);
+    const shoot = !q.typed && this.shootPick;
+    this.el.classList.toggle('shoot', shoot);
+    if (shoot) this.sky.show(q.options);
+    else this.sky.hide();
     const inp = this.g.input;
     if (q.typed) {
       inp.capture = true;
@@ -363,6 +399,7 @@ export class Lingo {
   _answer(i) {
     if (!this.open || this.state !== 'ask' || !this.q || this.q.typed || i >= this.q.options.length) return;
     const right = this.q.options[i] === this.q.answer;
+    if (this.el.classList.contains('shoot')) this.sky.mark(i, this.q.options.indexOf(this.q.answer));
     this.ui.opts.querySelectorAll('[data-i]').forEach((b, k) => {
       if (this.q.options[k] === this.q.answer) b.classList.add('good');
       else if (k === i) b.classList.add('bad');
@@ -415,6 +452,7 @@ export class Lingo {
       this.el.classList.add('wrong');
     }
     this._saveBoxes();
+    this._autoLevel(right);
     this._head();
     this.sendStats();
     const { box: _b, typed: _t, ...wire } = entry;
@@ -463,6 +501,10 @@ export class Lingo {
     this.open = true;
     this.el.classList.add('on');
     this.g.input.resetScope();
+    // Shooting the answers: out comes the pistol (back to the rifle on close).
+    const P = this.g.player;
+    this.prevSlot = null;
+    if (this.shootPick && P.slot !== 1) { this.prevSlot = P.slot; P.switchTo(1); }
     if (this.lockT > 0 && this.q) { this.state = 'wrong'; this.t = this.lockT; } // still locked out from the last miss
     else this._next();
   }
@@ -471,6 +513,10 @@ export class Lingo {
     if (!this.open) return;
     this.open = false;
     this.el.classList.remove('on');
+    this.sky.hide();
+    const P = this.g.player;
+    if (this.prevSlot !== null && this.prevSlot !== undefined && P.alive) P.switchTo(this.prevSlot);
+    this.prevSlot = null;
     this.g.input.capture = false;
     this.ui.input.blur();
     this._send({ t: 'lgq', p: '' });
@@ -497,10 +543,17 @@ export class Lingo {
       a.reload = false;
       return;
     }
-    if (a.reload || a.fire) { this.close(); a.reload = a.fire = false; return; }
-    if (this.state === 'ask' && !this.q.typed) {
+    this.sky.frame(dt);
+    const shooting = this.el.classList.contains('shoot');
+    if (a.reload || (a.fire && !shooting)) { this.close(); a.reload = a.fire = false; return; }
+    if (shooting && a.fire && P.switchT <= 0) {
+      // A pistol shot at the plates: sound and flash, no ammo, no bullet.
+      g.audio.shotLocal(false, true);
+      P.recoil = (P.recoil || 0) + 0.012;
+      if (this.state === 'ask') { const i = this.sky.shoot(); if (i >= 0) this._answer(i); }
+    } else if (this.state === 'ask' && !this.q.typed && !shooting) {
       for (let i = 0; i < 4; i++) if (g.input.pressed('Digit' + (i + 1)) || g.input.pressed('Numpad' + (i + 1))) { this._answer(i); break; }
-    } else if (this.state === 'right' && !this.q.typed && [1, 2, 3, 4].some((i) => g.input.pressed('Digit' + i))) this.t = 0; // keep answering: skip the wait
+    } else if (this.state === 'right' && !this.q.typed && !shooting && [1, 2, 3, 4].some((i) => g.input.pressed('Digit' + i))) this.t = 0; // keep answering: skip the wait
     if (this.state !== 'ask') {
       this.t -= dt;
       if (this.t <= 0) {
@@ -583,11 +636,11 @@ export class Lingo {
       this.configure(this.s);
       if (this.lesson && this.role !== 'tutor') this.g.hud.message('', `${this.g.oppName}'s lesson: ${this.lesson.items.length} items in ${this.lesson.name}`, 3);
     } else if (m.t === 'lgy') this._accepted(m.id | 0);
-    else if (m.t === 'lga' && this.role === 'tutor') {
+    else if (m.t === 'lga') {
       const e = { id: m.id | 0, key: String(m.key || ''), p: String(m.p || ''), a: String(m.a || ''), g: String(m.g || '').slice(0, 64), r: ['ok', 'typo', 'no'].includes(m.r) ? m.r : 'no', ms: +m.ms || 0, acc: !!m.acc, line: String(m.line || '') };
       this.feed.push(e);
       if (this.feed.length > 400) this.feed.shift();
-      this._coach();
+      if (this.role === 'tutor') this._coach();
     } else if (m.t === 'lgq' && this.role === 'tutor') {
       this.now = m.p ? { p: String(m.p), s: String(m.s || ''), a: String(m.a || '') } : '';
       this._coach();
@@ -637,36 +690,46 @@ export class Lingo {
     return `<p class="lg-line">${this._line(g.name, this.label, this.stats)}</p>` + (r ? `<p class="lg-line">${this._line(g.oppName, r.role === 'tutor' ? 'Tutor' : r.label || LANGS[r.l].name, { ok: r.ok, n: r.n, best: r.st })}</p>` : '');
   }
 
-  // The match card: both players' tallies, then the learner's report, which both of them see
-  // (the tutor's copy is rebuilt from the live feed). Copy buttons give it as text, and the
-  // misses in lesson format for the next session; the misses are also kept for "Load last misses".
+  // The match card: both players' tallies, then the reports. Two learners each see both reports
+  // (the other player's is rebuilt from their live feed); a tutor sees the learner's. Copy buttons
+  // give the reports as text, and your misses (a tutor: the learner's) in lesson format for the next
+  // session; those misses are also kept for "Last misses".
   debriefHtml() {
     const tutor = this.role === 'tutor';
-    const log = tutor ? this.feed : this.log;
-    const who = tutor ? this.g.oppName : this.g.name;
-    if (!log.length) return this.roundHtml();
+    const date = new Date().toISOString().slice(0, 10);
+    const parts = [];
+    if (!tutor && this.log.length) parts.push(this._report(this.log, this.g.name, this.label, 'YOUR', date));
+    if (this.feed.length && (!this.remote || this.remote.role !== 'tutor')) parts.push(this._report(this.feed, this.g.oppName, (this.remote && this.remote.label) || '', esc(this.g.oppName).toUpperCase() + "'S", date));
+    if (!parts.length) return this.roundHtml();
+    const mine = parts[0];
+    this.missText = mine.missLines.join('\n');
+    if (this.missText) try { localStorage.setItem('draxxed.lingo.misses', this.missText); } catch {}
+    this.reportText = parts.map((p) => p.text).join('\n');
+    return (
+      this.roundHtml() +
+      parts.map((p) => p.html).join('') +
+      `<div class="lg-copy"><button type="button" class="ghost" data-lgcopy="report">Copy report${parts.length > 1 ? 's' : ''}</button>` +
+      (mine.missLines.length ? `<button type="button" class="ghost" data-lgcopy="lesson">Copy ${tutor || parts.length === 1 ? '' : 'my '}misses as a lesson</button>` : '') +
+      `</div>`
+    );
+  }
+
+  _report(log, who, label, title, date) {
     const R = buildReport(log);
     const pct = Math.round((R.ok / R.n) * 100);
-    const label = tutor ? (this.remote && this.remote.label) || '' : this.label;
-    const date = new Date().toISOString().slice(0, 10);
     const missLines = R.miss.map((x) => x.line).filter(Boolean);
-    this.missText = missLines.join('\n');
-    if (this.missText) try { localStorage.setItem('draxxed.lingo.misses', this.missText); } catch {}
-    this.reportText =
+    const text =
       `Lingo Duel · ${who} · ${label} · ${date}\n` +
       `${R.ok}/${R.n} right (${pct}%) · ${R.avg.toFixed(1)} s per answer\n` +
       (R.miss.length ? `\nTo review:\n` + R.miss.map((x) => `- ${x.a}${x.given.length ? ` (answered: ${x.given.join(', ')})` : ''}`).join('\n') + '\n' : '\nNo misses.\n') +
       (R.slow.length ? `\nRight but slow:\n` + R.slow.map((x) => `- ${x.a} (${(x.ms / x.n / 1000).toFixed(1)} s)`).join('\n') + '\n' : '');
     const row = (x, extra) => `<span>${esc(x.a)}${extra}</span>`;
-    return (
-      this.roundHtml() +
-      `<div class="lg-review"><b>// ${tutor ? esc(who).toUpperCase() + "'S" : 'YOUR'} REPORT · ${R.ok}/${R.n} · ${pct}% · ${R.avg.toFixed(1)} S PER ANSWER</b>` +
-      (R.miss.length ? `<b>REVIEW</b>` + R.miss.slice(0, 12).map((x) => row(x, x.given.length ? ` <i>· answered ${esc(x.given.join(', '))}</i>` : '')).join('') : '<span>No misses. Move up a level, or add harder words.</span>') +
-      (R.slow.length ? `<b>RIGHT BUT SLOW</b>` + R.slow.slice(0, 6).map((x) => row(x, ` <i>· ${(x.ms / x.n / 1000).toFixed(1)} s</i>`)).join('') : '') +
-      `<div class="lg-copy"><button type="button" class="ghost" data-lgcopy="report">Copy report</button>` +
-      (missLines.length ? `<button type="button" class="ghost" data-lgcopy="lesson">Copy misses as a lesson</button>` : '') +
-      `</div></div>`
-    );
+    const html =
+      `<div class="lg-review"><b>// ${title} REPORT · ${esc(label).toUpperCase()} · ${R.ok}/${R.n} · ${pct}% · ${R.avg.toFixed(1)} S PER ANSWER</b>` +
+      (R.miss.length ? `<b>REVIEW</b>` + R.miss.slice(0, 10).map((x) => row(x, x.given.length ? ` <i>· answered ${esc(x.given.join(', '))}</i>` : '')).join('') : '<span>No misses.</span>') +
+      (R.slow.length ? `<b>RIGHT BUT SLOW</b>` + R.slow.slice(0, 5).map((x) => row(x, ` <i>· ${(x.ms / x.n / 1000).toFixed(1)} s</i>`)).join('') : '') +
+      `</div>`;
+    return { text, html, missLines };
   }
 }
 

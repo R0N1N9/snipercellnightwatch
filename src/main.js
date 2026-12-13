@@ -88,8 +88,9 @@ const settings = {
   mode: store.get('mode', 'classic'), // 'classic' | 'lingo' (Lingo Duel) | 'app' ("Do you want to develop an app?")
   // Lingo Duel: what this player is learning, at what level, and how they answer.
   lgLang: store.get('lgLang', 'es'),
-  lgLevel: store.get('lgLevel', 'b1'),
-  lgStyle: store.get('lgStyle', 'pick'),
+  lgLevel: store.get('lgLevel', 'auto'),
+  lgStyle: store.get('lgStyle', 'mix'), // 'mix' | 'pick' | 'type'
+  lgPick: store.get('lgPick', 'shoot'), // picked answers: 'shoot' (targets in the sky) | 'keys'
   lgVoice: store.get('lgVoice', true),
   lgMix: store.get('lgMix', 'mixed'),
   lgRole: store.get('lgRole', 'learn'), // 'learn' | 'tutor'

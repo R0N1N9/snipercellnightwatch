@@ -533,12 +533,14 @@ A duel mode for two people learning languages, chosen by the host under **Mode**
 - **Reload (R, or RELOAD on touch) opens a question** in the language you're learning. Every right answer loads a round into the rifle (two into the DMR and the pistol) and the next question comes straight up, so how fast you read is how fast you reload. Three right in a row loads a bonus round.
 - **A miss** shows the right answer (and, for grammar, the rule), locks the panel for a few seconds and resets your streak. The item comes back a few questions later.
 - While the panel is up you can still move and look, but you can't shoot or scope. **R** or fire closes it.
-- **Each player sets their own language, level and answer style** (main menu when the mode is selected, the join screen, or the pause menu mid-match): French or Spanish; A2, B1, B2 or C1; and either picking one of four (keys 1–4, or tap) or typing the answer, which loads double. Typed answers ignore accents, capitals and a leading article, and forgive one wrong letter in a longer word. Questions come mostly from your level, with some review from the level below.
+- **Each player sets their own language, level and answer style** (main menu when the mode is selected, the join screen, or the pause menu mid-match), so one of you can be on Spanish B1 while the other is on French C1: French or Spanish; **Auto** (the default) or A2, B1, B2 or C1; and **a mix** (the default: about a third of the questions ask you to type), **picking** one of four, or **typing** every answer. A typed answer loads double.
+- **Auto level** moves with you: 7 of your last 8 right moves you up a level, 4 or fewer moves you down, and it's remembered per language. A fluent player and someone who gets by both end up at the edge of what they know, so you both reload at about the same rate.
+- **Shoot your answer** (the default way to pick): the four options hang in the sky ahead of you as big lettered plates, the pistol comes out, and you shoot your choice. These shots cost no ammo and only you see the plates. Set *I pick by* to *Keys 1–4 or taps* to answer from the panel instead. Typed answers ignore accents, capitals and a leading article, and forgive one wrong letter in a longer word. Questions come mostly from your level, with some review from the level below.
 - **What it asks:** vocabulary and everyday phrases in both directions (see the word and pick the meaning, or see the meaning and pick the word), idioms and false friends at the higher levels, and fill-the-gap sentences with the English underneath: some test grammar (ser/estar, por/para, subjunctive triggers, past tenses, pronouns, agreement), the rest put one of the level's words in context. Set **Questions** to *Sentences only* to get nothing but the gaps.
 - **You hear it.** Each answer is read aloud in French or Spanish once you've answered, right or wrong, using the voices built into your browser or device (so quality varies; untick *Say each answer aloud* to turn it off).
 - **It remembers what you miss.** Each item's record is kept on your device, so words you get wrong come up more often in later matches and words you know come up less.
-- **Speed:** on a right answer, Enter (typed) or any of 1–4 (picked) skips the short reload pause and goes straight to the next question. Tab or Escape closes a typed panel at any time, even during the lockout after a miss.
-- Round cards show both players' tallies; the match card has a report (see below).
+- **Speed:** on a right answer, Enter (typed) or any of 1–4 (picked with keys) skips the short reload pause and goes straight to the next question. Tab or Escape closes a typed panel at any time, even during the lockout after a miss.
+- Round cards show both players' tallies; the match card has both players' reports (see below).
 - The AI earns a round every 5–10 s (by difficulty) instead of translating.
 
 ### Tutoring: a tutor and a learner
@@ -558,7 +560,7 @@ Either player can set **I'm the** to **Tutor** (on the main menu, the join scree
 - **The tutor can accept a close answer** the checker refused (a synonym, a regional word): **Y**, or tap ✓ beside it. The learner gets the rounds, the lockout ends, the miss comes off their record, and the same answer is accepted for that item for the rest of the session.
 - **The tutor earns a round every 7 s** of live play instead of answering, and is still a sniper: the duel is still on.
 - **A learner can use their own list too**, against the AI or a friend: set *Questions* to *My lesson words* and paste it in.
-- **The report.** At the end of the match both players see the learner's report: right / total, seconds per answer, the items to review with what was answered, and the ones that were right but slow. **Copy report** puts it on the clipboard as text (for notes or homework); **Copy misses as a lesson** gives the misses in lesson format. The misses are also kept on the device, and **Last misses** under the lesson box loads them as the next lesson.
+- **The report.** At the end of the match both players see the learner's report (two learners each see both reports): right / total, seconds per answer, the items to review with what was answered, and the ones that were right but slow. **Copy report** puts it on the clipboard as text (for notes or homework); **Copy misses as a lesson** gives the misses in lesson format. The misses are also kept on the device, and **Last misses** under the lesson box loads them as the next lesson.
 
 The questions are in `src/lingo/bank-fr.js` and `src/lingo/bank-es.js` (about 280 items each); add to the lists there, or copy one to add a language and register it in `src/lingo/lingo.js`.
 
@@ -643,6 +645,6 @@ Resolution also scales dynamically to hold the frame rate. You can override the 
 | `src/net.js` | PeerJS / BroadcastChannel transport |
 | `src/config.js` | Gameplay tuning |
 | `src/cell/` | NightWatch: Sentinel / Infiltration missions (co-op stealth mode; file list under [NightWatch › Code](#code)) |
-| `src/lingo/` | Lingo Duel: the translate-to-reload panel, question picking, review, tutoring and the report (`lingo.js`), lesson lists (`lesson.js`), the setup controls (`setup.js`), and the French and Spanish question banks |
+| `src/lingo/` | Lingo Duel: the translate-to-reload panel, question picking, review, tutoring and the report (`lingo.js`), lesson lists (`lesson.js`), the answer plates in the sky (`sky.js`), the setup controls (`setup.js`), and the French and Spanish question banks |
 | `src/atmofx.js` | Atmospheric particles (motes, mist, fireflies, moths) shared by both modes |
 | `src/vr/` | VR (WebXR): `vr.js` (headset rig, controllers, gun in hand, scope lens, panels, command menu), `adapters.js` (what each mode shows and how its controls map) |
