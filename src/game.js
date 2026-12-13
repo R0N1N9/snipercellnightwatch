@@ -408,6 +408,7 @@ export class Game {
     });
     n.on('hello', (m) => {
       this.oppName = String(m.name || 'Opponent').replace(/[<>&"]/g, '').slice(0, 16);
+      if (this.lingo) this.lingo.onPeer();
     });
     n.on('close', () => {
       // After the reveal the director reports a lost connection; before it, this is still
@@ -440,6 +441,8 @@ export class Game {
     n.on('reveal', (m) => this._onReveal(m));
     n.on('rematch', () => this.mode === 'host' && this._hostRematch());
     n.on('lg', (m) => this.lingo && this.lingo.onRemote(m));
+    // Lingo Duel tutoring: the lesson, the learner's answers and questions, the tutor's accepts.
+    for (const t of ['lgl', 'lga', 'lgq', 'lgy']) n.on(t, (m) => this.lingo && this.lingo.onMsg(m));
     if (n.open) n.handlers.open();
   }
 
@@ -598,7 +601,7 @@ export class Game {
     if (this.replay.active) this.replay.stop();
     this.roundTime = 0;
     if (this.lingo) this.lingo.onRound();
-    this.hud.message(`ROUND ${this.round}`, this.lingo ? `One round chambered · ${this.input.touch ? 'RELOAD' : 'R'}: translate ${this.lingo.label} to load more` : `Insertion — weapons cold · ${side < 0 ? 'South' : 'North'} ridge · ${rulesLabel()} rules`, this.lingo ? 5 : 4);
+    this.hud.message(`ROUND ${this.round}`, this.lingo ? (this.lingo.role === 'tutor' ? `One round chambered · another every 7 s · Y accepts your learner's last miss` : `One round chambered · ${this.input.touch ? 'RELOAD' : 'R'}: translate ${this.lingo.label} to load more`) : `Insertion — weapons cold · ${side < 0 ? 'South' : 'North'} ridge · ${rulesLabel()} rules`, this.lingo ? 5 : 4);
   }
 
   _onRoundResult(r) {
@@ -1107,7 +1110,7 @@ export class Game {
         else if (P.w.chamber === 0 && P.cycleT <= 0 && P.reloadT <= 0 && P.switchT <= 0) {
           this.audio.click();
           P.startReload();
-          if (this.lingo) this.hud.message('', `Empty — ${this.input.touch ? 'RELOAD' : 'R'}: translate to load a round`, 1.6);
+          if (this.lingo) this.hud.message('', this.lingo.emptyHint().replace(/<\/?b>/g, ''), 1.6);
         }
       }
       if (a.range) this._rangefind();
@@ -1348,14 +1351,14 @@ export class Game {
     else if (this.phase === 'insert') h = `Insertion — weapons cold · ${Math.ceil(this.phaseT)} · <b>L</b> loadout`;
     else if (this.hacking >= 0) h = `HACKING UPLINK ${this.world.uplinks[this.hacking].name}… ${Math.round((this.uplinkState[this.hacking].progress / UPLINK.hackTime) * 100)}%`;
     else if (!P.alive && !this.replay.active) h = 'You are down — next round soon';
-    else if (this.lingo && P.ammo === 0) h = `Empty — <b>${this.input.touch ? 'RELOAD' : 'R'}</b> translate to load a round`;
+    else if (this.lingo && P.ammo === 0) h = this.lingo.emptyHint();
     else if (P.ammo === 0 && P.reserve === 0) h = 'Out of ammo';
     else if (P.boltPending && P.scoped) h = P.autoCycle ? 'Release fire to cycle the bolt' : 'Unscope to cycle the bolt';
     else if (P.stance === 2 && !P.moving && P.def.slot === 'rifle' && (P.bipodState || 'stowed') === 'stowed' && P.scoped) h = `<b>${this.input.touch ? 'BIPOD' : 'X'}</b> set bipod`;
     const enemyHack = this.uplinkState.findIndex((u) => u.enemyHacking);
     if (enemyHack >= 0 && this.phase === 'live') h = (h ? h + ' · ' : '') + `⚠ ENEMY HACKING UPLINK ${this.world.uplinks[enemyHack].name}`;
     if (this.lingo && this.lingo.open) h = '';
-    else if (this.lingo && this.phase === 'wait' && this.mode === 'host') h += ` · <b>${this.input.touch ? 'RELOAD' : 'R'}</b> warm up your ${this.lingo.bank.english}`;
+    else if (this.lingo && this.phase === 'wait' && this.mode === 'host' && this.lingo.role !== 'tutor') h += ` · <b>${this.input.touch ? 'RELOAD' : 'R'}</b> warm up your ${this.lingo.langName}`;
     if (h !== this._lastHint) {
       this._lastHint = h;
       this.hud.el.hint.innerHTML = h;

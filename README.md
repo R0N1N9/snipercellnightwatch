@@ -537,8 +537,24 @@ A duel mode for two people learning languages, chosen by the host under **Mode**
 - **What it asks:** vocabulary and everyday phrases in both directions (see the word and pick the meaning, or see the meaning and pick the word), idioms and false friends at the higher levels, and fill-the-gap sentences with the English underneath: some test grammar (ser/estar, por/para, subjunctive triggers, past tenses, pronouns, agreement), the rest put one of the level's words in context. Set **Questions** to *Sentences only* to get nothing but the gaps.
 - **You hear it.** Each answer is read aloud in French or Spanish once you've answered, right or wrong, using the voices built into your browser or device (so quality varies; untick *Say each answer aloud* to turn it off).
 - **It remembers what you miss.** Each item's record is kept on your device, so words you get wrong come up more often in later matches and words you know come up less.
-- Round cards show both players' tallies; the match card lists what you missed, to look over before the rematch.
+- **Speed:** on a right answer, Enter (typed) or any of 1–4 (picked) skips the short reload pause and goes straight to the next question. Tab or Escape closes a typed panel at any time, even during the lockout after a miss.
+- Round cards show both players' tallies; the match card has a report (see below).
 - The AI earns a round every 5–10 s (by difficulty) instead of translating.
+
+### Tutoring: a tutor and a learner
+
+Either player can set **I'm the** to **Tutor** (on the main menu, the join screen or the pause menu). The other stays **Learner**.
+
+- **The tutor sets the lesson.** Paste the words for this session into *Lesson words for my learner*, one per line, in any language (pick the language the voice should read it in under *Spoken in*). The lesson goes to the learner when they connect, and every question they get comes from it. With no lesson, the learner gets the built-in words for their own level.
+  - `el recibo = receipt`: a word or phrase, then its meaning. The separator can be `=`, a tab (paste straight from a spreadsheet or flashcard export) or a spaced dash.
+  - `la factura / la cuenta = bill`: alternatives; any of them is right when typed.
+  - `Hoy [hace] frío = It's cold today`: a sentence; the bracketed word becomes the gap. The meaning is optional.
+  - The box says how many words and sentences it read, and which lines it couldn't. With fewer than four items every answer is typed (there aren't enough wrong options to pick from).
+- **The tutor sees every answer live.** The coach panel (top right) shows the question the learner is looking at, with its answer, and their last six answers: what they typed or picked, the right answer and how long they took.
+- **The tutor can accept a close answer** the checker refused (a synonym, a regional word): **Y**, or tap ✓ beside it. The learner gets the rounds, the lockout ends, the miss comes off their record, and the same answer is accepted for that item for the rest of the session.
+- **The tutor earns a round every 7 s** of live play instead of answering, and is still a sniper: the duel is still on.
+- **A learner can use their own list too**, against the AI or a friend: set *Questions* to *My lesson words* and paste it in.
+- **The report.** At the end of the match both players see the learner's report: right / total, seconds per answer, the items to review with what was answered, and the ones that were right but slow. **Copy report** puts it on the clipboard as text (for notes or homework); **Copy misses as a lesson** gives the misses in lesson format. The misses are also kept on the device, and **Last misses** under the lesson box loads them as the next lesson.
 
 The questions are in `src/lingo/bank-fr.js` and `src/lingo/bank-es.js` (about 280 items each); add to the lists there, or copy one to add a language and register it in `src/lingo/lingo.js`.
 
@@ -623,6 +639,6 @@ Resolution also scales dynamically to hold the frame rate. You can override the 
 | `src/net.js` | PeerJS / BroadcastChannel transport |
 | `src/config.js` | Gameplay tuning |
 | `src/cell/` | NightWatch: Sentinel / Infiltration missions (co-op stealth mode; file list under [NightWatch › Code](#code)) |
-| `src/lingo/` | Lingo Duel: the translate-to-reload panel, question picking and review (`lingo.js`), and the French and Spanish question banks |
+| `src/lingo/` | Lingo Duel: the translate-to-reload panel, question picking, review, tutoring and the report (`lingo.js`), lesson lists (`lesson.js`), the setup controls (`setup.js`), and the French and Spanish question banks |
 | `src/atmofx.js` | Atmospheric particles (motes, mist, fireflies, moths) shared by both modes |
 | `src/vr/` | VR (WebXR): `vr.js` (headset rig, controllers, gun in hand, scope lens, panels, command menu), `adapters.js` (what each mode shows and how its controls map) |

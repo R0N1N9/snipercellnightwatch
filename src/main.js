@@ -7,6 +7,11 @@ import { showPreview } from './preview.js';
 import { renderLoadout } from './loadout.js';
 import { PRESETS, RULES, LOOKS, applyRules, normalizeRules, rulesLabel } from './rules.js';
 import { RANGES } from './range.js';
+import { injectLingoSetup, syncLingoSetup, lastMisses } from './lingo/setup.js';
+
+// Lingo Duel setup controls (main menu, join screen, pause menu): written once, placed before
+// the [data-setting] binding below picks them up.
+injectLingoSetup();
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -87,6 +92,9 @@ const settings = {
   lgStyle: store.get('lgStyle', 'pick'),
   lgVoice: store.get('lgVoice', true),
   lgMix: store.get('lgMix', 'mixed'),
+  lgRole: store.get('lgRole', 'learn'), // 'learn' | 'tutor'
+  lgLesson: store.get('lgLesson', ''), // lesson list (src/lingo/lesson.js format)
+  lgLessonLang: store.get('lgLessonLang', store.get('lgLang', 'es')), // the voice that reads it
   mvTarget: store.get('mvTarget', 7),
   autoBipod: store.get('autoBipod', true),
   autoCycle: store.get('autoCycle', true),
@@ -114,6 +122,7 @@ function syncSettingUI() {
     const v = settings[el.dataset.v];
     if (typeof v === 'number') el.textContent = v.toFixed(2);
   });
+  syncLingoSetup(settings);
 }
 document.querySelectorAll('[data-setting]').forEach((el) => {
   const on = () => {
@@ -128,6 +137,15 @@ document.querySelectorAll('[data-setting]').forEach((el) => {
   el.addEventListener('change', on);
 });
 syncSettingUI();
+document.querySelectorAll('.lg-misses').forEach((b) => (b.onclick = () => {
+  const m = lastMisses();
+  if (!m) { b.textContent = 'None saved yet'; setTimeout(() => (b.textContent = 'Last misses'), 1600); return; }
+  settings.lgLesson = m;
+  store.set('lgLesson', m);
+  if (settings.lgRole !== 'tutor') { settings.lgMix = 'lesson'; store.set('lgMix', 'lesson'); }
+  syncSettingUI();
+  applyInputSettings();
+}));
 
 // iOS only grants motion access from a user gesture; call this from click/tap handlers.
 function primeGyro() {

@@ -477,3 +477,29 @@ body.touch .lg-opts button { font-size: 15px; min-height: 38px; }
 .lg-review span { font-size: 15px; font-weight: 600; }
 .lg-pick { margin: 0; }
 .lg-join { margin: 0; }
+/* Lingo Duel setup (src/lingo/setup.js) and tutoring */
+.lg-setup textarea { width: 100%; box-sizing: border-box; min-height: 74px; padding: 8px 10px; font-family: var(--mono); font-size: 12px; line-height: 1.45; color: var(--ink); background: rgba(232, 230, 240, 0.06); border: 1px solid var(--line); resize: vertical; user-select: text; -webkit-user-select: text; }
+.lg-setup .lg-role-hint, .lg-setup .lg-lesson-sum { margin: 2px 0 6px; }
+.lg-lesson-row { align-items: flex-end; }
+.lg-lesson-row .lg-misses { flex: none; width: auto; margin: 0 0 2px; padding: 8px 10px; font-size: 12px; }
+#lg-coach { position: fixed; z-index: 7; right: 12px; top: 64px; width: min(300px, 40vw); display: none; flex-direction: column; gap: 5px; padding: 8px 10px; background: rgba(8, 9, 15, 0.78); border: 1px solid var(--line); border-top: 2px solid var(--amber); font-family: var(--sans); color: var(--ink); pointer-events: auto; }
+#lg-coach.on { display: flex; }
+.lgc-head, .lgc-foot { font-family: var(--mono); font-size: 9px; letter-spacing: 0.18em; color: var(--amber); text-transform: uppercase; }
+.lgc-foot { color: var(--ink-dim); letter-spacing: 0.1em; }
+.lgc-now { font-size: 14px; font-weight: 600; line-height: 1.25; }
+.lgc-now b { font-family: var(--mono); font-size: 9px; letter-spacing: 0.18em; color: var(--ink-dim); margin-right: 6px; font-weight: 400; }
+.lgc-now em, .lgc-now i { display: block; font-size: 11px; font-style: normal; color: var(--ink-dim); font-weight: 500; }
+.lgc-now i { color: var(--me); }
+.lgc-feed { display: flex; flex-direction: column; gap: 2px; }
+.lgc-row { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; line-height: 1.2; }
+.lgc-row .m { flex: none; width: 14px; text-align: center; }
+.lgc-row.ok .m { color: var(--me); }
+.lgc-row.no .m { color: var(--them); }
+.lgc-row .t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.lgc-row .t i { font-style: normal; color: var(--ink-dim); font-weight: 500; }
+.lgc-row .s { flex: none; font-family: var(--mono); font-size: 10px; color: var(--ink-dim); }
+.lgc-row button { flex: none; padding: 2px 7px; font-family: var(--mono); font-size: 10px; color: var(--me); background: rgba(98, 217, 232, 0.12); border: 1px solid var(--me); cursor: pointer; }
+body.touch #lg-coach { top: auto; bottom: 34%; right: 8px; width: min(260px, 38vw); }
+.lg-review i { font-style: normal; font-weight: 500; color: var(--ink-dim); }
+.lg-copy { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.lg-copy button { flex: 1; min-width: 140px; margin: 0; padding: 7px 10px; font-size: 12px; }
