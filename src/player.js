@@ -29,6 +29,9 @@ export class LocalPlayer {
     const mk = (key) => {
       const d = WEAPONS[key];
       const z = d.zooms.indexOf(12);
+      // Lingo Duel: one in the chamber (the bigger magazines get one more) and nothing spare;
+      // every other round is earned (lingoLoad).
+      if (RULES.lingo) return { def: d, mag: d.mag > 10 ? 1 : 0, chamber: 1, reserve: 0, zoomIdx: z >= 0 ? z : d.zooms.length - 1, zero: d.fixedZero || 400 };
       return { def: d, mag: d.mag, chamber: 1, reserve: d.mag * this._spare(d), zoomIdx: z >= 0 ? z : d.zooms.length - 1, zero: d.fixedZero || 400 };
     };
     this.arms = [mk(this.rifleKey), mk('m18')];
@@ -182,7 +185,22 @@ export class LocalPlayer {
     return d.spareMags + (this.vest === 'rig' ? VEST.rigExtraMags[d.slot] || 0 : 0);
   }
 
+  // Lingo Duel: a correct answer loads rounds straight into both weapons (n into the bolt gun,
+  // twice that into the larger magazines), chambering one if the gun is standing empty.
+  lingoLoad(n = 1) {
+    for (const w of this.arms) {
+      let k = w.def.mag > 10 ? n * 2 : n;
+      const busy = w === this.w && (this.cycleT > 0 || this.boltPending);
+      if (w.chamber === 0 && !busy) { w.chamber = 1; k--; }
+      w.mag = Math.min(w.def.mag, w.mag + k);
+    }
+  }
+  lingoFull() {
+    return this.w.chamber > 0 && this.w.mag >= this.w.def.mag;
+  }
+
   refill() {
+    if (RULES.lingo) return; // nothing is handed out in a Lingo Duel
     for (const w of this.arms) {
       w.mag = w.def.mag;
       w.chamber = 1;
@@ -357,6 +375,8 @@ export class LocalPlayer {
         if (w.chamber === 0 && w.mag > 0) { w.mag--; w.chamber = 1; }
       }
     }
+    // Lingo Duel: a round earned while the bolt was open still gets chambered.
+    if (RULES.lingo && this.w.chamber === 0 && this.w.mag > 0 && this.cycleT <= 0 && !this.boltPending && this.reloadT <= 0 && this.switchT <= 0) { this.w.mag--; this.w.chamber = 1; }
     this.rangeT = Math.max(0, this.rangeT - dt);
     this.rangeShow = Math.max(0, this.rangeShow - dt);
     this.recoil = Math.max(0, this.recoil - dt * this.recoil * 6 - dt * 0.004);

@@ -45,6 +45,7 @@ export class BotPeer {
     this.alive = false;
     this.side = 1;
     this.phase = 'wait';
+    this.lingoAmmo = 1;
     this.state = 'idle';
     this.player = null;
     this.playerVel = new THREE.Vector3();
@@ -140,6 +141,7 @@ export class BotPeer {
       if (h) h(m);
     }
     this.t += dt;
+    if (RULES.lingo && this.phase === 'live') this.lingoAmmo = Math.min(4, this.lingoAmmo + dt / ({ easy: 10, normal: 7, hard: 5 }[this.diffKey] || 7));
     this._update(dt);
     this.stateT -= dt;
     if (this.stateT <= 0) {
@@ -151,6 +153,7 @@ export class BotPeer {
   // ---- Game events ---------------------------------------------------------
   _onRound(m) {
     this.phase = m.phase;
+    if (m.fresh) this.lingoAmmo = 1;
     if (m.fresh) {
       this.side = m.sides[1];
       const sp = spawnPoint(this.g.world, this.side, m.spawns[1]);
@@ -399,6 +402,11 @@ export class BotPeer {
   }
 
   _fire() {
+    // Lingo Duel: the AI earns its rounds on a timer (see tick), as if it were translating too.
+    if (RULES.lingo) {
+      if (this.lingoAmmo < 1) return;
+      this.lingoAmmo--;
+    }
     const eye = this._eye();
     let yaw = this.yaw, pitch = this.pitch;
     const spread = (this.pistol ? 5e-3 : this.d.err * (this.loadout.rifle === 'dmr' ? 1.25 : 1)) * (this.wounded ? 1.6 : 1) * (this.player && this.player.mv ? 1.3 : 1) * (this.stance === 2 ? 1 : 1.4);

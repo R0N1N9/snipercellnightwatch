@@ -62,6 +62,9 @@ export function normalizeRules(r) {
   out.styleRange = (p && p.range) || 'long';
   // Graphics look (src/look.js): the host's choice, like everything else here. Inked by default.
   out.look = r && ['og', 'hero'].includes(r.look) ? r.look : 'inked';
+  // Lingo Duel (src/lingo/): rounds are earned by translating. Set per match from the Mode
+  // menu, never saved with the sniping style.
+  out.lingo = !!(r && r.lingo);
   if (r && r.preset === 'custom') {
     const num = (v, d, lo, hi) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
     out.preset = 'custom';
@@ -90,5 +93,5 @@ export function applyRules(r) {
 export function rulesLabel(r = RULES) {
   const style = r.preset === 'custom' ? 'CUSTOM' : (PRESETS[r.preset] ? PRESETS[r.preset].name.toUpperCase() : 'CUSTOM');
   const rg = ['close', 'medium', 'long', 'extreme'].includes(r.range) ? r.range : r.styleRange || (PRESETS[r.preset] && PRESETS[r.preset].range) || 'long';
-  return `${style} · ${rg.toUpperCase()}`;
+  return `${style} · ${rg.toUpperCase()}${r.lingo ? ' · LINGO' : ''}`;
 }
