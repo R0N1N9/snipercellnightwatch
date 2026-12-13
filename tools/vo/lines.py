@@ -67,6 +67,8 @@ OP = [
     'Got the beacon. On me.',
     'Comms are down.',
     "Drone bay's down.",
+    'Barracks sealed.',
+    'Sync cleared.',
     'Barracks locked.',
     'Cameras are ours.',
     'Charge set! Get clear!',

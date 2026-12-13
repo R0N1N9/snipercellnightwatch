@@ -44,6 +44,7 @@ export class Radio {
     this.names = { shooter: 'RA', spotter: 'RŌNIN', isr: 'OVERWATCH' };
     // Voice audio can be switched off (menu / pause): lines then show as subtitles only.
     this.voiceOn = voiceSetting();
+    this.chatter = chatterSetting();
     const load = () => {
       try {
         const all = speechSynthesis.getVoices();
@@ -84,9 +85,19 @@ export class Radio {
   idle() {
     return !this.busy && !this.q.length;
   }
+  // Optional chatter (callouts, banter) by the Radio chatter setting: FULL (every few seconds),
+  // BALANCED (the default: sparser, and quiet for a while after the brief) or QUIET (none:
+  // orders, warnings and objectives only).
   free() {
-    return !this.busy && !this.q.length && performance.now() - (this._lastLow || -1e9) > 6000;
+    if (this.chatter === 'quiet' || performance.now() < (this._hushT || 0)) return false;
+    const gap = this.chatter === 'full' ? 6000 : 15000;
+    return !this.busy && !this.q.length && performance.now() - (this._lastLow || -1e9) > gap;
   }
+  // Soft lines (a radio "he's down", "marked"): any quiet moment, unless chatter is QUIET.
+  soft() {
+    return this.chatter !== 'quiet' && performance.now() >= (this._hushT || 0) && this.idle();
+  }
+  hush(sec) { this._hushT = performance.now() + sec * 1000; }
 
   // parts: for lines with numbers in them, the recorded fragments to string together (the
   // subtitle still shows `text`).
@@ -379,6 +390,14 @@ const VO_DIR = 'audio/vo/';
 // Whose voice each speaker uses: Ra (the shooter) and Rōnin (the spotter) swapped voices.
 const VOICE_OF = { shooter: 'spotter', spotter: 'shooter', isr: 'isr' };
 const VOICE_KEY = 'draxxed.cellVoice';
+const CHATTER_KEY = 'draxxed.cellChatter';
+export const CHATTER = ['balanced', 'full', 'quiet'];
+export function chatterSetting() {
+  try { const v = localStorage.getItem(CHATTER_KEY); return CHATTER.includes(v) ? v : 'balanced'; } catch { return 'balanced'; }
+}
+export function setChatterSetting(v) {
+  try { localStorage.setItem(CHATTER_KEY, v); } catch {}
+}
 export function voiceSetting() {
   try { return localStorage.getItem(VOICE_KEY) !== 'off'; } catch { return true; }
 }

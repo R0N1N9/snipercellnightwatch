@@ -433,6 +433,7 @@ function wirePause() {
   document.addEventListener('pointerlockchange', () => {
     // Frozen = another dimension (or a transition) is on screen; the director handles pausing there.
     if ((touch && !game.input.mouseMode) || game.frozen || game.suspended) return;
+    if (game.vr && game.vr.presenting) return; // in the headset there's no mouse to lose
     const locked = document.pointerLockElement === game.renderer.domElement;
     const cardOpen = $('h-card').classList.contains('on') && $('h-card').querySelector('button');
     show(!locked && !cardOpen && !game.toolsOpen);
@@ -768,6 +769,15 @@ $('btn-cell-stage').onclick = () => { renderStaging(); showPanel('panel-staging'
   const label = () => { $('btn-cell-voice').innerHTML = `Radio voices: <em class="cur">${get() ? 'ON' : 'OFF \u00B7 text only'}</em>`; };
   label();
   $('btn-cell-voice').onclick = () => { try { localStorage.setItem(key, get() ? 'off' : 'on'); } catch {} label(); };
+}
+// Radio chatter: BALANCED (default) / FULL / QUIET (orders and warnings only).
+{
+  const key = 'draxxed.cellChatter', L = ['balanced', 'full', 'quiet'];
+  const get = () => { try { const v = localStorage.getItem(key); return L.includes(v) ? v : 'balanced'; } catch { return 'balanced'; } };
+  const DESC = { balanced: 'short brief, fewer callouts', full: 'every line and callout', quiet: 'orders and warnings only' };
+  const label = () => { $('btn-cell-chatter').innerHTML = `Radio chatter: <em class="cur">${get().toUpperCase()} \u00B7 ${DESC[get()]}</em>`; };
+  label();
+  $('btn-cell-chatter').onclick = () => { try { localStorage.setItem(key, L[(L.indexOf(get()) + 1) % L.length]); } catch {} label(); };
 }
 $('btn-stage-done').onclick = () => showPanel('panel-cell');
 $('btn-cell').onclick = () => { $('panel-cell').classList.remove('hosting'); syncCell(); showPanel('panel-cell'); };

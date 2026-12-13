@@ -170,6 +170,8 @@ export const Phone = {
     Q.press = Math.max(0, Q.press - dt * 5);
     // A one-off gesture: up (0-0.3 s), thumb tap (0.35 s), down (0.75-1.05 s).
     let pk = 0;
+    // No phone in your hand while you're flying the drone, in the ISR view or on the tablet.
+    if (Q.pulse && ((this.quad && (this.quad.active || this.quad.launching)) || this.isr.active || this.tablet.visible)) { Q.pulse = 0; Q.pulsed = false; }
     if (Q.pulse) {
       Q.pulseT += dt;
       const t = Q.pulseT;
@@ -258,21 +260,23 @@ export const Phone = {
         const h = (hold = { id: t.identifier, x: t.clientX, y: t.clientY, open: false });
         h.timer = setTimeout(() => {
           if (hold !== h || !this._cmdWheelOk()) return;
+          // Not while you're walking (thumb on the move stick) or flying the drone.
+          const mv = this.input.move;
+          if ((mv && Math.hypot(mv.x, mv.y) > 0.15) || (this.quad && this.quad.active)) { hold = null; return; }
           h.open = true;
           const e = this._crosshairEnemy && this._crosshairEnemy();
           this._cwAt = this._aimPoint();
           this._cwEnemy = e ? e.id : null;
           const L = this._wheelLabels ? this._wheelLabels() : {};
           W.show(h.x, h.y, spot ? 'COMMANDS \u2192 CROSSHAIR' : 'REQUESTS \u2192 CROSSHAIR', L.enemy ? { 'p:enemy': L.enemy } : {});
-          this._phonePulse && this._phonePulse();
           navigator.vibrate && navigator.vibrate(12);
-        }, 450);
+        }, 750);
         return false;
       }
       if (!hold || t.identifier !== hold.id) return false;
       if (type === 'move') {
         if (hold.open) { W.point(t.clientX, t.clientY); return true; }
-        if (Math.hypot(t.clientX - hold.x, t.clientY - hold.y) > 14) { clearTimeout(hold.timer); hold = null; } // it's an aim drag
+        if (Math.hypot(t.clientX - hold.x, t.clientY - hold.y) > 9) { clearTimeout(hold.timer); hold = null; } // it's an aim drag
         return false;
       }
       // end

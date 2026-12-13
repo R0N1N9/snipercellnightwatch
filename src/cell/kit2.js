@@ -335,6 +335,7 @@ export const Kit2 = {
     }
     this.partnerDrive.visible = this.obj.drive === this.partnerRole;
     this._syncTick(dt);
+    this._sightMarkTick(dt);
     this._contactTick(dt);
     this._wlTick();
   },
@@ -462,9 +463,20 @@ export const Kit2 = {
     this.hud.flash('SYNC SHOT', 'cyan', 1);
     setTimeout(() => this._voice('partner', 'X-ray down.'), 900);
   },
-  // Hold Q / SYNC on an enemy: mark it as a sync target for your ally.
+  // T / hold SYNC on an enemy: mark it as a sync target for your ally. On one that's already a
+  // sync target, it cancels it (for both of you).
   _syncMark(e) {
     if (!e || e.kind !== 'g') return;
+    if (e.sync) {
+      this.payload('sync', { id: e.id, on: false, by: this.role });
+      if (this.isHost) e.sync = false;
+      e.sync = false; // shows at once here; the host's snapshot agrees a moment later
+      if (this._syncOrder) this._syncOrder.delete(e.id);
+      this.sfx.ui(false);
+      this.hud.flash('SYNC CANCELLED', 'dim');
+      this._radio('me', 'Sync cleared.', 'soft');
+      return;
+    }
     this._call('sync', { x: e.x, z: e.z }, e.id);
     this.hud.flash('SYNC TARGET MARKED', 'cyan');
   },
@@ -473,7 +485,7 @@ export const Kit2 = {
   _radio(who, text, low = false) {
     if (who === 'me') who = this.role;
     if (who === 'partner') who = this.partnerRole;
-    if (low === 'soft' ? !this.radio.idle() : low && !this.radio.free()) return;
+    if (low === 'soft' ? !this.radio.soft() : low && !this.radio.free()) return;
     this._voice(who, text, false, low === true);
     this.comms(text, who === 'shooter' ? '#ffb040' : '#40d0ff', who === this.role ? this.name : this.partnerName);
     this._broadcast({ k: 'radio', who, text });
@@ -526,6 +538,33 @@ export const Kit2 = {
     c.lineWidth = 1;
   },
 
+  // ---- The shooter's sight mark -------------------------------------------------------------
+  // Hold your crosshair on an enemy you've pinged (a beat), or on any enemy through the scope
+  // (a little longer), and it's MARKED for the team: highlighted through walls on both HUDs
+  // for 45 s, with lock-on brackets. Each enemy can be re-marked every 20 s.
+  _sightMarkTick(dt) {
+    if (this.role !== 'shooter' || this.operative) return;
+    const P = this.player;
+    const live = !this.downed && !this.kia && !this.tablet.visible && !this.isr.active && !this.ended && !(this.cine && this.cine.active) && !(this.wheel && this.wheel.open);
+    const e = live ? this._crosshairEnemy() : null;
+    const S = (this._sm = this._sm || { id: 0, t: 0, done: new Map() });
+    const pinged = e && this._pinged && this.t - (this._pinged.get(e.id) ?? -99) < 25;
+    const need = !e ? 0 : pinged ? 0.35 : P.scopeT > 0.6 ? 0.9 : 0;
+    if (!need || this.t - (S.done.get(e.id) ?? -99) < 20) { S.id = 0; S.t = 0; return; }
+    if (S.id !== e.id) { S.id = e.id; S.t = 0; }
+    S.t += dt;
+    if (S.t < need) return;
+    S.done.set(e.id, this.t);
+    S.id = 0; S.t = 0;
+    this.payload('tag', { id: e.id, by: this.role, dur: 45 });
+    if (this.isHost) { e.tagT = Math.max(e.tagT || 0, 45); e.autoTag = false; }
+    this.neuroFx.push({ id: e.id, t: 0, eyes: true });
+    this.audio.scan && this.audio.scan(false);
+    this.hud.flash(e.kind === 'd' ? 'DRONE MARKED' : 'MARKED FOR THE TEAM', 'cyan', 0.8);
+    this.send({ t: 'smark', id: e.id });
+    this._radio('me', 'Marked.', 'soft');
+  },
+
   // ---- "Contact" callouts -------------------------------------------------------------------
   // Now and then an operator calls a fresh enemy in their field of view: which side of the
   // screen (left / right / ahead) and range, over the radio, like a squad would. Each enemy is
@@ -554,7 +593,7 @@ export const Kit2 = {
     if (this._ctCd > 0) return;
     if (Math.random() < 0.5) return;
     if (!this.radio || !this.radio.free()) return; // busy net: skip it without spending the cooldown
-    this._ctCd = 40;
+    this._ctCd = this.radio.chatter === 'full' ? 40 : 80;
     fresh.sort((a, b) => a.d - b.d);
     const f = fresh[0];
     // Which side of your screen it's on: left, right, or ahead (within ~10 deg of the crosshair).

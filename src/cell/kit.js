@@ -425,6 +425,7 @@ export const KitMethods = {
       if (e) at = { x: e.x, z: e.z };
     }
     if (k === 'enemy' && enemyId) {
+      (this._pinged = this._pinged || new Map()).set(enemyId, this.t); // for the shooter's sight mark
       const e = this.sentinel.byId(enemyId);
       if (e) { at = { x: e.x, z: e.z }; this.payload('tag', { id: enemyId, by: this.role }); if (this.isHost) e.tagT = 12; }
     }
@@ -436,8 +437,9 @@ export const KitMethods = {
     const routine = k === 'look' || k === 'enemy' || k === 'move';
     // Every now and then a marked enemy gets its range called, measured from whoever marked it.
     let rng = null;
-    if (k === 'enemy' && enemyId && (this.t - (this._rngCallT ?? -99) > 8 || Math.random() < 0.4)) { this._rngCallT = this.t; rng = Math.round(Math.hypot(at.x - P.x, at.z - P.z)); }
-    const voiced = !routine || !!rng || (this.radio && this.radio.idle() && Math.random() < 0.35);
+    const fullC = this.radio && this.radio.chatter === 'full';
+    if (k === 'enemy' && enemyId && (this.t - (this._rngCallT ?? -99) > (fullC ? 8 : 20) || Math.random() < (fullC ? 0.4 : 0.15))) { this._rngCallT = this.t; rng = Math.round(Math.hypot(at.x - P.x, at.z - P.z)); }
+    const voiced = !routine || !!rng || (this.radio && this.radio.free() && Math.random() < 0.35);
     if (rng) rng = callRange(rng); // as recorded: nearest 10 m (50 m past 500)
     const line = rng ? `X-ray marked, ${rng} meters.` : null;
     this.send({ t: 'cm', ...pin, id: enemyId || 0, v: voiced ? 1 : 0, line });
