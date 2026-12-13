@@ -543,6 +543,10 @@ A duel mode for two people learning languages, chosen by the host under **Mode**
 
 ### Tutoring: a tutor and a learner
 
+| Learner: a typed answer the checker refused | Tutor: the coach panel (Y accepts it) | Match report |
+| --- | --- | --- |
+| ![Lingo panel with a typed answer marked wrong](docs/screenshots/lingo-learner-typed.png) | ![Coach panel showing the learner's question and last answers](docs/screenshots/lingo-tutor-coach.png) | ![Match card with the learner's report and copy buttons](docs/screenshots/lingo-report.png) |
+
 Either player can set **I'm the** to **Tutor** (on the main menu, the join screen or the pause menu). The other stays **Learner**.
 
 - **The tutor sets the lesson.** Paste the words for this session into *Lesson words for my learner*, one per line, in any language (pick the language the voice should read it in under *Spoken in*). The lesson goes to the learner when they connect, and every question they get comes from it. With no lesson, the learner gets the built-in words for their own level.
